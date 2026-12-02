@@ -1,7 +1,7 @@
 {
-  "name": "탑로드 러너",
+  "name": "탑로드 좀비 디펜스",
   "short_name": "탑로드",
-  "description": "병사를 모아 보스와 성을 무너뜨리는 중세 러닝 전투 게임",
+  "description": "몰려오는 좀비와 보스를 총으로 막아내는 디펜스 슈팅 게임",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
