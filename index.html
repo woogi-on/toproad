@@ -151,7 +151,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 <script>
 {
 const $=id=>document.getElementById(id);
-const cv=$('cv'),ctx=cv.getContext('2d'),game=$('game');
+const cv=$('cv'),game=$('game');let ctx=cv.getContext('2d');
 let W=360,H=640,dpr=1;
 const SAVE='topRoadShooter';
 let G={stage:1,best:1,gold:0,upS:0,upG:0,upA:0,upD:0,upT:0,upR:0,heroes:{yi:1,ragnar:1},team:['yi','ragnar'],auto:true,diff:'normal'};
@@ -213,10 +213,10 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const BOSSES=[{k:'zking',name:'거대 좀비'},{k:'ogre',name:'오우거 대장'},{k:'knight',name:'흑기사'},{k:'golem',name:'바위 골렘'}];
 const ZT={
-  walker:{hp:4,spd:1.1,dmg:1,r:.13,name:'좀비'},
-  runner:{hp:2.4,spd:2.4,dmg:1,r:.11,name:'달리는 좀비'},
-  brute:{hp:24,spd:.7,dmg:5,r:.24,name:'뚱보 좀비'},
-  skel:{hp:9,spd:1.4,dmg:2,r:.13,name:'해골 병사'}
+  walker:{hp:1.6,spd:1.1,dmg:.6,r:.12,name:'좀비'},
+  runner:{hp:1,spd:2.3,dmg:.6,r:.1,name:'달리는 좀비'},
+  brute:{hp:10,spd:.7,dmg:3,r:.22,name:'뚱보 좀비'},
+  skel:{hp:3.6,spd:1.4,dmg:1.1,r:.12,name:'해골 병사'}
 };
 const BUFFS=[
   {name:'연사 +30%',f:()=>{R.buff.rate*=1.3;}},
@@ -227,9 +227,9 @@ const BUFFS=[
 ];
 
 let R=null,pops=[],fx=[],bul=[],last=0;
-const PZ=2.2,WALK=3.5,SPAWNZ=42;
+const PZ=2.2,WALK=3.5,SPAWNZ=34,MAXZ=380;
 
-function sc(){return STR(G.stage)*D().hp*(1+(G.stage-1)*.1);}
+function sc(){return STR(G.stage)*D().hp;}
 function makeGate(){
   const st=G.stage,b=(4+st*2)*(1+.1*G.upT);
   const pos=()=>({op:'+',v:Math.round(rnd(b*.3,b*1.2))}),neg=()=>({op:'+',v:-Math.round(rnd(b*.6,b*1.6))});
@@ -273,18 +273,20 @@ function pop(txt,col,x,z){pops.push({txt,col,x,z,t:1});}
 
 // ---------- 적 ----------
 const PL=()=>R.z+PZ;
-function spawnZombie(horde){
+function spawnZombie(horde,fx,fz){
+  if(R.zc>=MAXZ)return;R.zc++;
   const st=G.stage,c=chap(st),w=[['walker',1]];
   if(st>=2)w.push(['runner',.35+Math.min(.4,st*.02)]);
   if(st>=3)w.push(['brute',.1+Math.min(.2,st*.01)]);
   if(c>=1||st>=7)w.push(['skel',.3]);
   let tot=w.reduce((s,x)=>s+x[1],0),r=Math.random()*tot,k='walker';for(const[x,p]of w){r-=p;if(r<=0){k=x;break;}}
-  const t=ZT[k],m=sc()*(1+R.t/R.T*3);
-  R.ents.push({t:'z',k,x:rnd(-.85,.85),z:PL()+SPAWNZ+rnd(0,horde?4:6),hp:t.hp*m,max:t.hp*m,spd:t.spd*rnd(.85,1.15),dmg:t.dmg*(1+(st-1)*.06)*D().dmg,r:t.r,ph:Math.random()*9,hit:0});
+  const t=ZT[k],m=sc()*(G.stage<=2?.75:.9)*(1+R.t/R.T*2.5);
+  R.ents.push({t:'z',k,x:fx??rnd(-.9,.9),z:fz??PL()+SPAWNZ+rnd(0,6),hp:t.hp*m,max:t.hp*m,spd:t.spd*rnd(.85,1.15),dmg:t.dmg*(1+(st-1)*.06)*D().dmg,r:t.r,ph:Math.random()*9,hit:0});
 }
+function spawnRow(k,z){for(let i=0;i<k;i++)spawnZombie(true,-.9+1.8*(i+.5)/k+rnd(-.06,.06),z+rnd(-.2,.2));}
 function spawnBoss(final){
   const st=G.stage,b=BOSSES[(st-1+R.mid+(final?2:0))%BOSSES.length],cp=chap(st);
-  const hp=(200+st*90)*STR(st)*D().boss*(final?1.6:1)*(1+Math.min(1,R.t/R.T)*2)*(st<=2?.6:1);
+  const E=(12+st*2)*(1+3*Math.min(1,R.t/R.T)),hp=Math.max(150,8*E*1.6*STR(st)*.8)*D().boss*(final?1.6:1)*(st<=2?.7:1);
   R.ents.push({t:'boss',k:b.k,name:(final?'최종 ':'')+BPRE[Math.min(cp,4)]+b.name+(cp>4?` Lv${cp}`:''),x:0,z:PL()+SPAWNZ,hp,max:hp,spd:1,slam:2.4,anim:0,hit:0,final});
   pop((final?'최종 보스 ':'')+b.name+' 등장!','#ff8a80',0,PL()+8);R.flash=.4;R.flashC='255,60,50';
 }
@@ -299,7 +301,7 @@ function kill(e){
   if(e.dead)return;e.dead=true;
   if(e.t==='boss'){const b=40+G.stage*15;R.bonus+=b;pop('보스 격파! +'+b,'#ffe28a',0,e.z);burst(0,e.z,.8,90,['#f0b429','#ffffff','#7fbf4a','#9aa3ad'],3,1.4,.05,3);R.flash=.6;R.flashC='255,230,150';R.shake=.4;
     if(e.final){R.state='won';R.win=true;for(const z of R.ents)if(z.t==='z'&&!z.dead){z.dead=true;burst(z.x,z.z,.2,6,['#7fbf4a','#4a6a2a'],1.2,.6,.04,4);}finish(true);}}
-  else{R.kills++;burst(e.x,e.z,.25,e.k==='brute'?24:10,e.k==='skel'?['#e8e4d8','#9aa3ad','#ffffff']:['#7fbf4a','#4a6a2a','#a3d977','#6b5a8a'],1.4,.6,.04,4);
+  else{R.kills++;burst(e.x,e.z,.25,e.k==='brute'?20:5,e.k==='skel'?['#e8e4d8','#9aa3ad','#ffffff']:['#7fbf4a','#4a6a2a','#a3d977','#6b5a8a'],1.4,.6,.04,4);
     if(Math.random()<.35||e.k==='brute')guys.push({x:e.x,z:e.z,h:.1,vx:rnd(-.6,.6),vz:rnd(.8,1.8),vh:rnd(1.5,2.6),r:0,vr:rnd(-10,10),t:.9,zk:e.k});}
 }
 // ---------- 영웅 스킬 ----------
@@ -336,7 +338,7 @@ function fire(){
   const n=Math.ceil(R.n),cr=crowdR(R.n),cols=Math.min(n,8),inter=.16/(fireMul()*R.buff.rate);
   const total=n*1.6*R.A*(1+R.atk)*R.buff.dmg*inter,shots=cols*(1+R.buff.spread*2),dmg=total/shots;
   for(let i=0;i<cols;i++){const x=R.x+(cols>1?(i/(cols-1)-.5)*cr*1.5:0);
-    for(let k=-R.buff.spread;k<=R.buff.spread;k++)bul.push({x,z:PL()+.35,vx:k*.35,dmg,pierce:R.buff.pierce,life:.72});}
+    for(let k=-R.buff.spread;k<=R.buff.spread;k++)bul.push({x,z:PL()+.35,vx:(cols>1?(i/(cols-1)-.5)*.9:0)+k*.35+rnd(-.05,.05),dmg,pierce:R.buff.pierce,life:.58});}
   R.muzzle=.06;
   return inter;
 }
@@ -377,9 +379,9 @@ function update(dt){
   // 생성
   const bossOn=R.ents.some(e=>e.t==='boss'&&!e.dead);
   R.spawnT-=dt;
-  if(R.spawnT<=0){const rate=(1.4+G.stage*.1)*D().spawn*(1+R.t/R.T*1.6)*(bossOn?(R.finalUp?.25:.5):1);R.spawnT=1/rate;
-    const pack=Math.random()<.3?Math.floor(rnd(3,7)):1;for(let i=0;i<pack;i++)spawnZombie();}
-  R.hordeT=(R.hordeT??10)-dt;if(R.hordeT<=0&&!bossOn&&R.t<R.T-3){R.hordeT=rnd(11,15);const k=Math.round((10+G.stage*.8)*D().spawn);for(let i=0;i<k;i++)spawnZombie(true);pop('좀비 떼가 몰려와요!','#ff8a80',0,PL()+10);}
+  R.zc=0;for(const e of R.ents)if(e.t==='z'&&!e.dead)R.zc++;
+  if(R.spawnT<=0){const rate=(9+G.stage*.6)*(G.stage<=2?.6:G.stage<=4?.8:1)*D().spawn*(1+R.t/R.T*1.5)*(bossOn?(R.finalUp?.35:.6):1);const k=Math.floor(rnd(4,10));R.spawnT=k/rate;spawnRow(k,PL()+SPAWNZ);}
+  R.hordeT=(R.hordeT??16)-dt;if(R.hordeT<=0&&!bossOn&&R.t<R.T-3){R.hordeT=rnd(9,12);const rows=Math.max(3,Math.round((G.stage<=2?5:8+G.stage*.3)*D().spawn*(.45+.8*R.t/R.T)));for(let r=0;r<rows;r++)spawnRow(Math.floor(rnd(11,16)),PL()+SPAWNZ+r*.55);pop('좀비 떼가 몰려와요!','#ff8a80',0,PL()+10);R.flash=.25;R.flashC='120,200,80';}
   R.gateT-=dt;if(R.gateT<=0&&R.t<R.T-6){R.gateT=rnd(7,9);const[L,Rg]=makeGate();R.ents.push({t:'gate',z:PL()+30,L,R:Rg});}
   R.crateT-=dt;if(R.crateT<=0&&R.t<R.T-4){R.crateT=rnd(8,11);const m=sc()*(1+R.t/R.T);R.ents.push({t:'crate',x:pick([-.55,-.2,.2,.55]),z:PL()+28,hp:28*m,max:28*m,buff:pick(BUFFS),hit:0});}
   const mids=G.stage%5===0||G.stage>=8?[.33,.66]:[.5];
@@ -398,7 +400,7 @@ function update(dt){
         else if(e.z<pl-1.5)e.dead=true;}}
     else if(e.t==='boss'){e.hit=Math.max(0,e.hit-dt);const stop=pl+1.6;if(e.z>stop)e.z=Math.max(stop,e.z-e.spd*dt);else e.z=stop;
       if(e.z<=stop+.01){e.slam-=dt;if(e.slam<=0){e.slam=2.4;e.anim=.5;}
-        if(e.anim>0){const before=e.anim;e.anim-=dt;if(before>.2&&e.anim<=.2){const d=R.n*D().slam*(1-R.slamDef)+(2+G.stage*.4)*(1-R.def);R.n-=d;R.shake=.45;
+        if(e.anim>0){const before=e.anim;e.anim-=dt;if(before>.2&&e.anim<=.2){const d=R.n*D().slam*(1-R.slamDef)+(1+G.stage*.2)*(1-R.def);R.n-=d;R.shake=.45;
           pop('강타 -'+Math.ceil(d),'#ff8a80',R.x,pl+.6);burst(R.x,pl+.6,0,40,['#bfa77a','#8d7a5c','#ffffff'],2.2,.8,.05,4);R.flash=.35;R.flashC='255,60,50';}}}}
     else if(e.t==='gate'){if(e.z<=pl){const o=R.x<0?e.L:e.R;e.dead=true;e.side=R.x<0?'L':'R';const before=R.n;
         R.n=o.op==='×'?R.n*o.v:R.n+Math.floor(o.v);R.n=Math.max(0,R.n);const gd=R.n>=before;
@@ -414,9 +416,9 @@ function finish(win){
   const st=G.stage;R.state='done';
   setTimeout(()=>{
     const mul=(1+G.upG*.2)*Math.pow(1.07,st)*D().rew;
-    if(win){const reward=Math.round((40+st*15+R.kills*.8+Math.ceil(R.n)*.5+R.bonus)*mul);G.gold+=reward;G.stage++;G.best=Math.max(G.best||1,G.stage);save();
+    if(win){const reward=Math.round((40+st*15+R.kills*.25+Math.ceil(R.n)*.5+R.bonus)*mul);G.gold+=reward;G.stage++;G.best=Math.max(G.best||1,G.stage);save();
       $('rt').textContent='승리!';$('rp').textContent=`좀비 ${R.kills}마리 처치 · 살아남은 병사 ${Math.ceil(R.n)}명 · 금화 +${reward}`;$('rb').textContent='다음 스테이지';}
-    else{const reward=Math.round((10+st*4+R.kills*.4+R.bonus)*mul);G.gold+=reward;save();
+    else{const reward=Math.round((10+st*4+R.kills*.12+R.bonus)*mul);G.gold+=reward;save();
       $('rt').textContent='패배…';$('rp').textContent=`좀비 ${R.kills}마리 처치 · 금화 +${reward}`;$('rb').textContent='강화하러 가기';}
     $('res').hidden=false;$('skills').innerHTML='';hudUp();
   },win?900:700);
@@ -749,6 +751,21 @@ function drawZombie(x,y,s,e){
   ctx.restore();
   if((big||sk)&&e.hp<e.max){const w=s*(big?1.1:.7),yy=y+hy-hr-s*.2;ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(x-w/2,yy,w,Math.max(3,s*.07));ctx.fillStyle='#e2473a';ctx.fillRect(x-w/2,yy,w*Math.max(0,e.hp/e.max),Math.max(3,s*.07));}
 }
+// 좀비 스프라이트: 한 번 그려두고 크기만 바꿔 찍어서 수백 마리도 가볍게
+const ZS={},Z0=36,ZRATE={walker:6,runner:11,brute:6,skel:6};
+function zSprite(k,f,white){
+  const key=k+f+(white?'w':'');if(ZS[key])return ZS[key];
+  const c=document.createElement('canvas'),q=Math.min(2,window.devicePixelRatio||1);c.width=Math.round(Z0*2.4*q);c.height=Math.round(Z0*2.3*q);
+  const x=c.getContext('2d');x.scale(q,q);const keep=ctx;ctx=x;
+  drawZombie(Z0*1.2,Z0*2.05,Z0,{k,ph:f*(Math.PI*2/ZRATE[k])/4+.01,hit:white?1:0,hp:1,max:1});ctx=keep;
+  return ZS[key]=c;
+}
+function zDraw(x,y,s,e){
+  if(s<1.4){ctx.fillStyle=ZC[e.k].skin;ctx.fillRect(x-1,y-3,2,3);return;}
+  const f=Math.floor(e.ph*ZRATE[e.k]/(Math.PI*2)*4)%4,img=zSprite(e.k,f,e.hit>.05),k=s/Z0;
+  ctx.drawImage(img,x-Z0*1.2*k,y-Z0*2.05*k,Z0*2.4*k,Z0*2.3*k);
+  if((e.k==='brute'||e.k==='skel')&&e.hp<e.max){const w=s*(e.k==='brute'?1.1:.7),yy=y-s*1.75;ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(x-w/2,yy,w,Math.max(3,s*.07));ctx.fillStyle='#e2473a';ctx.fillRect(x-w/2,yy,w*Math.max(0,e.hp/e.max),Math.max(3,s*.07));}
+}
 function drawCrate(e,time){
   const p=proj(e.x,e.z);if(p.p<.04)return;const s=p.u*.3,x=p.x,y=p.y;
   ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y,s*.75,s*.18,0,0,7);ctx.fill();
@@ -778,7 +795,7 @@ function draw(time){
   for(const it of items){
     if(it.me){if(R.n>0){crowd(R.x,PL(),R.n,TEAM.me,time,true,R.win?'cheer':(R.state==='run'?'run':'idle'),R.fl);const p=proj(R.x,PL());label(p.x,p.y-p.u*(.42+crowdR(R.n)*.5),String(Math.ceil(R.n)),TEAM.me);drawHeroes(time);}continue;}
     const e=it.e;
-    if(e.t==='z'){const p=proj(e.x,e.z);drawZombie(p.x,p.y,p.u*.12,e);}
+    if(e.t==='z'){const p=proj(e.x,e.z);zDraw(p.x,p.y,p.u*.135,e);}
     else if(e.t==='boss')drawBoss(e,time);
     else if(e.t==='gate')drawGate(e,time);
     else if(e.t==='crate')drawCrate(e,time);
