@@ -22,6 +22,6 @@
 https://www.pwabuilder.com 에 위 주소를 넣으면 안드로이드 패키지(APK/AAB)를 만들 수 있습니다.
 
 ## 업데이트할 때
-index.html을 바꾼 뒤 sw.js의 `toproad-v2`를 `toproad-v3`처럼 올려주면 설치된 앱도 새 버전으로 바뀝니다.
+index.html을 바꾼 뒤 sw.js의 `toproad-v3`를 `toproad-v4`처럼 올려주면 설치된 앱도 새 버전으로 바뀝니다.
 
 진행 상황은 휴대폰 브라우저 저장소에 저장됩니다. 앱을 지우면 기록도 지워집니다.
