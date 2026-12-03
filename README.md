@@ -25,3 +25,24 @@ https://www.pwabuilder.com 에 위 주소를 넣으면 안드로이드 패키지
 index.html을 바꾼 뒤 sw.js의 `toproad-v3`를 `toproad-v4`처럼 올려주면 설치된 앱도 새 버전으로 바뀝니다.
 
 진행 상황은 휴대폰 브라우저 저장소에 저장됩니다. 앱을 지우면 기록도 지워집니다.
+
+## 온라인 랭킹 연결 (Firebase Realtime Database, 무료)
+1. https://console.firebase.google.com 에서 새 프로젝트 만들기 (애널리틱스 꺼도 됨)
+2. 왼쪽 메뉴 [빌드 → Realtime Database] → 데이터베이스 만들기 → 위치 아무거나 → "테스트 모드"로 시작
+3. [규칙] 탭에 아래 내용 붙여넣고 게시
+```json
+{
+  "rules": {
+    "rank": {
+      ".read": true,
+      ".indexOn": ["s"],
+      "$k": {
+        ".write": true,
+        ".validate": "newData.hasChildren(['n','s']) && newData.child('s').isNumber() && newData.child('s').val() < 100000 && newData.child('n').isString() && newData.child('n').val().length <= 10"
+      }
+    }
+  }
+}
+```
+4. 데이터베이스 주소(예: https://내프로젝트-default-rtdb.asia-southeast1.firebasedatabase.app)를 복사
+5. index.html 에서 `const RANK_DB='';` 를 `const RANK_DB='복사한주소';` 로 바꾸고 다시 업로드
