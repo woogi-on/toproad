@@ -76,6 +76,9 @@ button[disabled]{opacity:.45;cursor:default}
 .slotb{min-height:36px;font-size:15px;padding:4px 14px;background:rgba(255,248,230,.15);border:2px solid #fff3cf}
 .danger{background:#8e1c1c}
 .tabov{padding-bottom:86px}
+.fban{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);z-index:15;pointer-events:none;text-align:center;display:grid;gap:2px;padding:14px 34px;border-radius:22px;background:linear-gradient(180deg,rgba(90,40,170,.92),rgba(30,10,60,.92));border:3px solid #ffe28a;box-shadow:0 0 30px rgba(170,110,255,.7);color:#fff;animation:fban 1.9s ease forwards}
+.fban[hidden]{display:none}.fban small{font-size:14px;color:#e6d8ff;font-family:system-ui,sans-serif}.fban b{font-weight:400;font-size:54px;line-height:1;color:#ffe28a;text-shadow:0 4px 0 rgba(0,0,0,.4)}.fban span{font-size:15px;color:#ffd0f0}
+@keyframes fban{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(.95)}}
 .bgrid{display:grid;gap:10px;width:100%;max-width:330px}.bc{display:grid;grid-template-columns:52px 1fr;grid-template-rows:auto auto;column-gap:10px;text-align:left;align-items:center;background:linear-gradient(180deg,#fff8e6,#efdcb0);color:#2b2116;border-radius:16px;padding:12px;min-height:76px;box-shadow:0 4px 0 rgba(0,0,0,.35);animation:pcIn .4s cubic-bezier(.2,1.4,.5,1) both}
 .bc i{grid-row:1/3;font-style:normal;font-size:34px;text-align:center}.bc b{font-weight:400;font-size:19px}.bc small{font-family:system-ui,sans-serif;font-size:14px;color:#8a4fd1;font-weight:700}
 .bc:nth-child(2){animation-delay:.08s}.bc:nth-child(3){animation-delay:.16s}
@@ -186,6 +189,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
       <button data-tab="shop" id="shopB"><i>🛒</i>상점</button>
       <button data-tab="more"><i>☰</i>더보기</button>
     </nav>
+    <div class="fban" id="fban" hidden><small>무한 모드</small><b id="fbanT">1층</b><span id="fbanS"></span></div>
     <div class="lives" id="lives" hidden>❤ 30/30</div>
     <div class="skills" id="skills"></div>
     <div class="ov tabov" id="menu">
@@ -225,7 +229,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
         <button class="tile t-rank" id="rankB2">🏆 랭킹</button>
         <button class="tile t-att" id="attB2">출석 체크</button>
       </div>
-      <p style="font-size:13px;font-family:system-ui,sans-serif;color:#fff3cf;opacity:.8">탑로드 좀비 디펜스 · v28</p>
+      <p style="font-size:13px;font-family:system-ui,sans-serif;color:#fff3cf;opacity:.8">탑로드 좀비 디펜스 · v29</p>
     </div>
     <div class="ov" id="slots" hidden>
       <h2>저장 슬롯</h2>
@@ -290,7 +294,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
       <div class="card" style="text-align:left;font-family:system-ui,sans-serif;font-size:14px;line-height:1.55">
         <b style="font-family:inherit;font-size:17px">끝없이 올라가세요!</b>
         <div>좀비가 끝없이 몰려오고, 일정 시간마다 <em style="font-style:normal;color:#8a4fd1;font-weight:700">층 수문장 보스</em>가 나와요. 보스를 잡으면 다음 층으로 올라가고 적이 더 강해져요. 병사가 전멸하면 끝!<br>
-        · 처음 돌파한 층: 금화·루비 큰 보상, 10층마다 특수 소환권 1장<br>· 이미 돌파한 층: 보상이 적어요(금화 15%, 5층마다 루비 1)<br>· <b>모두 같은 조건</b>으로 시작해요 (강화·영웅 미적용, 병사 25명)<br>· 5층마다 강화 3개 중 1개 선택 · 높은 층일수록 효과 UP<br>· 최고 층 기록이 전체 랭킹에 올라가요.<br>· 목숨 30개 · 좀비가 방어선을 지나가면 목숨이 줄어요.</div>
+        · 처음 돌파한 층: 금화·루비 큰 보상, 10층마다 특수 소환권 1장<br>· 이미 돌파한 층: 보상이 적어요(금화 15%, 5층마다 루비 1)<br>· <b>모두 같은 조건</b>으로 시작해요 (강화·영웅 미적용, 병사 25명)<br>· 5층마다 강화 3개 중 1개 선택 · 높은 층일수록 효과 UP<br>· 최고 층 기록이 전체 랭킹에 올라가요.<br>· 목숨 40개 · 좀비가 방어선을 지나가면 목숨이 줄어요.</div>
       </div>
       <p id="infInfo" style="font-size:20px">최고 기록 0층</p>
       <button class="go" id="infGo">무한 모드 시작</button>
@@ -522,8 +526,9 @@ const BUFFS=[
 let R=null,pops=[],fx=[],bul=[],last=0;
 const PZ=2.2,WALK=3.5,SPAWNZ=34,MAXZ=620;
 
-function sc(){return STR(G.stage)*D().hp*1.4*Math.min(1,.62+G.stage*.065);}
-const EPOW=()=>STR(G.stage)*D().hp;
+const IADM=()=>R&&R.inf?(R.adm||1):1;
+function sc(){return STR(G.stage)*D().hp*1.4*Math.min(1,.62+G.stage*.065)*IADM();}
+const EPOW=()=>STR(G.stage)*D().hp*IADM();
 // 관문은 지금 병력 기준으로 '비슷해 보이는' 두 선택지를 내요. 암산을 잘할수록 유리!
 // ---------- 사운드: 직접 합성한 BGM과 효과음 (Web Audio) ----------
 const AU={ctx:null,bgmG:null,sfxG:null,noise:null,bgm:.5,sfx:.7,mode:'menu',step:0,next:0,last:{},timer:null};
@@ -623,7 +628,7 @@ function newRun(){
   R={fx:f,sn:{},vo:{},slow:0,rally:0,rallyV:0,rateH,goldH,heal:3,z:0,x:0,tx:0,n:startN()+extra,t:0,T,state:'run',ents:[],spawnT:1.5,gateT:.5,crateT:5,mid:0,finalUp:false,fireT:0,muzzle:0,
      shake:0,flash:0,flashC:'255,255,255',dust:0,def:Math.min(.75,def),atk,slamDef:Math.min(.8,slamDef),A:ourA(),
      cds:{},snipe:.5,volley:1,kai:null,bonus:0,kills:0,buff:{rate:1,dmg:1,spread:0,pierce:0},fl:{x:[],s:[]},prevN:0,win:false,len:Infinity};
-  R.livesMax=R.lives=(({easy:40,normal:35,hard:30,hell:25,inf:30})[G.diff]||30)+(G.upD||0);setTimeout(livesUi,0);
+  R.livesMax=R.lives=(({easy:50,normal:45,hard:40,hell:35,inf:40})[G.diff]||30)+(G.upD||0);setTimeout(livesUi,0);
   R.prevN=Math.ceil(R.n);R.splat=[];R.hf={};R.hb=[];R.bp=[];R.cbWait=0;R.bk=0;R.gates=0;R.crates=0;R.tmp={rage:0,shield:0,freeze:0};R.itemT=2;R.combo=0;R.comboT=0;R.comboPop=0;R.feverAt=300;
   for(const id of G.team)if(HB[id].act)R.cds[id]=HB[id].cd*.4;
   pops=[];parts=[];fx=[];guys=[];bul=[];decals=[];buildSkills();
@@ -664,10 +669,10 @@ function spawnZombie(horde,fx,fz){
   R.ents.push({t:'z',k,x:fx??rnd(-.9,.9),z:fz??PL()+SPAWNZ+rnd(0,6),hp:t.hp*m,max:t.hp*m,spd:t.spd*rnd(.85,1.15),dmg:t.dmg*(1+(st-1)*.06)*D().dmg,r:t.r,ph:Math.random()*9,hit:0,v:Math.floor(Math.random()*4),wf:rnd(.8,2.2),gold:Math.random()<.012});
   {const z=R.ents[R.ents.length-1];if(z.gold){z.hp*=4;z.max*=4;}}
 }
-function spawnRow(k,z){for(let i=0;i<k;i++)spawnZombie(true,-.9+1.8*(i+.5)/k+rnd(-.06,.06),z+rnd(-.2,.2));}
+function spawnRow(k,z){for(let i=0;i<k;i++)spawnZombie(true,-.82+1.64*(i+.5)/k+rnd(-.05,.05),z+rnd(-.2,.2));}
 function spawnBoss(final){SFX.roar();
   const st=G.stage,b=BOSSES[(st-1+R.mid+(final?2:0))%BOSSES.length],cp=chap(st);
-  const E=(12+st*2)*(1+3*Math.min(1,R.t/R.T))*1.35,hp=Math.max(150,8*E*1.6*STR(st)*.7)*D().boss*(final?1.6:1)*(final&&RS()%10===0?4.5:1)*(st<=2?.55:st<=4?.75:1);
+  const E=(12+st*2)*(1+3*Math.min(1,R.t/R.T))*1.35,hp=Math.max(150,8*E*1.6*STR(st)*.7)*IADM()*D().boss*(final?1.6:1)*(final&&RS()%10===0?4.5:1)*(st<=2?.55:st<=4?.75:1);
   const CB=final&&RS()%10===0;const hp2=CB?Math.max(hp,(R.gdps||0)*36):hp;R.ents.push({t:'boss',k:b.k,cb:CB,name:(CB?'챕터 보스 ':final?'최종 ':'')+BPRE[Math.min(cp,4)]+b.name+(cp>4?` Lv${cp}`:''),x:0,z:PL()+(CB?20:SPAWNZ),hp:hp2,max:hp2,spd:1,slam:2.4,anim:0,hit:0,final});
   pop((final?'최종 보스 ':'')+b.name+' 등장!','#ff8a80',0,PL()+8);R.flash=.4;R.flashC='255,60,50';
 }
@@ -735,7 +740,7 @@ function cast(id){
   SFX.skill();R.cds[id]=h.cd;pop(h.skill+'!',h.acc,R.x,hz+1.4);R.flash=.3;if(T!=='chain'&&T!=='freeze')R.flashC='255,240,190';
 }
 function heroes(dt){
-  for(const id of G.team){if(!HB[id])continue;R.hf[id]=(R.hf[id]??Math.random()*.3)-dt;if(R.hf[id]<=0){R.hf[id]=.35;const tg=nearest(26);
+  for(const id of G.team){if(!HB[id])continue;R.hf[id]=(R.hf[id]??Math.random()*.3)-dt;if(R.hf[id]<=0){R.hf[id]=.35;const cw=crowdR(R.n)+.3,tg=ahead(26).filter(e=>e.t==='boss'||Math.abs(e.x-R.x)<cw).sort((a,b)=>a.z-b.z)[0];
     if(tg){const[hx,hz]=heroPos(id);R.hb.push({x:hx,z:hz+.3,tg,tx:tg.t==='boss'?0:tg.x,tz:tg.z,dmg:unit()*.045*hv(id),col:HB[id].acc,life:1.5});SFX.hero();}}}
   for(const b of R.hb){if(b.tg&&!b.tg.dead){b.tx=b.tg.t==='boss'?0:b.tg.x;b.tz=b.tg.z;}const dx=b.tx-b.x,dz=b.tz-b.z,d=Math.hypot(dx,dz),v=30*dt;b.life-=dt;
     if(d<=v+.05){b.done=true;for(const e of foes()){if(e.dead)continue;const B=e.t==='boss';if(Math.abs(e.z-b.tz)<(B?.7:.45)&&Math.abs((B?0:e.x)-b.tx)<(B?.8:.32))hurt(e,b.dmg*(e===b.tg?1:.5),B);}
@@ -759,8 +764,9 @@ function heroes(dt){
 function fire(){
   const n=Math.ceil(R.n),cr=crowdR(R.n),sp=Math.min(R.buff.spread,4),cols=Math.min(n,Math.max(3,Math.floor(26/(1+sp*2))),8),inter=Math.max(.06,.16/(fireMul()*R.buff.rate*R.rateH*(R.rally>0?1+R.rallyV:1)*(R.tmp.rage>0?1.5:1)));
   const total=(n<=250?n:250*Math.pow(n/250,.72))*1.36*R.A*(1+R.atk)*R.buff.dmg*(R.tmp.rage>0?2:1)*inter,shots=cols*(1+sp*2),dmg=total/shots;R.gdps=total/inter/(R.buff.dmg||1)/(R.tmp.rage>0?2:1);
-  for(let i=0;i<cols;i++){const x=R.x+(cols>1?(i/(cols-1)-.5)*cr*1.5:0);
-    for(let k=-sp;k<=sp;k++){const bx=Math.max(-1.1,Math.min(1.1,x+k*.14));bul.push({x:bx,z:PL()+.35,vx:(cols>1?(i/(cols-1)-.5)*.3:0)+k*.06+rnd(-.02,.02),dmg,pierce:R.buff.pierce,life:1.3});}}
+  const W2=cr*2.2+.18;
+  for(let i=0;i<cols;i++){const x=R.x+(cols>1?(i/(cols-1)-.5)*W2:0);
+    for(let k=-sp;k<=sp;k++){const bx=Math.max(-1.1,Math.min(1.1,x+k*.05));bul.push({x:bx,z:PL()+.35,vx:k*.012+rnd(-.008,.008),dmg,pierce:R.buff.pierce,life:1.3});}}
   R.muzzle=.06;SFX.shot();
   return inter;
 }
@@ -839,6 +845,7 @@ function update(dt){
   else if(!R.finalUp&&R.t>=R.T){if(RS()%10!==0){R.finalUp=true;spawnBoss(true);}
     else{if(!R.cbWait){R.cbWait=1;pop('남은 좀비를 모두 처치하세요!','#ffe28a',0,PL()+8);}
       if(!bossOn&&R.zc===0){R.cbWait=(R.cbWait||1)+dt;if(R.cbWait>2.2){R.finalUp=true;spawnBoss(true);R.shake=.8;R.flash=.8;R.flashC='255,40,40';pop('챕터 보스가 홀로 나타났다!','#ff5a4a',0,PL()+10);}}}}
+  if(R.inf){R.admT=(R.admT||0)-dt;if(R.admT<=0&&R.gdps){R.admT=1;if(!R.b0)R.b0=R.gdps;const ratio=R.gdps/(R.b0*STR(R.is)*3),want=ratio>1?Math.min(6,Math.pow(ratio,.6)):Math.max(.9,Math.pow(ratio,.15));R.adm=(R.adm||1)+(want-(R.adm||1))*.25;}}
   for(const e of R.ents)if(e.t==='boss'&&!e.dead){if(e.cb)cbSkills(e,dt);bossRanged(e,dt);}
   if(R.bp)stepBP(dt);
   // 사격
@@ -885,12 +892,14 @@ const IBUF=[
 function openBuff(){const k=1+R.is/12,pool=IBUF.filter(b=>!b.ok||b.ok()),opts=[];while(opts.length<3&&pool.length)opts.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
   PAUSED=true;R.bk3=k;$('bgrid').innerHTML=opts.map(b=>`<button class="bc" data-b="${b.id}"><i>${b.ic}</i><b>${b.name}</b><small>${b.d(k)}</small></button>`).join('');$('bTitle').textContent=`${R.is-1}층 돌파! 강화 선택`;$('buffOv').hidden=false;}
 function livesUi(){const el=$('lives');if(!R||R.state!=='run'){el.hidden=true;return;}el.hidden=false;el.textContent=`❤ ${R.lives}/${R.livesMax}`;el.classList.toggle('low',R.lives<=Math.ceil(R.livesMax*.25));el.classList.remove('hit');void el.offsetWidth;if(R.lifeHit)el.classList.add('hit');R.lifeHit=0;}
+function floorBan(n,sub){const el=$('fban');$('fbanT').textContent=n+'층';$('fbanS').textContent=sub||'';el.hidden=true;void el.offsetWidth;el.hidden=false;clearTimeout(floorBan.t);floorBan.t=setTimeout(()=>el.hidden=true,1950);}
 function infUp(e){const st=R.is,first=st>(G.infBest||0),mul=(1+G.upG*.04)*Math.pow(1.06,st)*(R.goldH||1);
   let g=Math.round((30+st*10)*mul*(first?1:.15)),rb=first?Math.round(1+st*.25):(st%5===0?1:0);G.gold+=g;G.ruby=(G.ruby||0)+rb;R.infG+=g;R.infR+=rb;
   if(first){G.infBest=st;if(st%10===0){G.tk=(G.tk||0)+1;pop('특수 소환권 +1!','#e6c8ff',0,PL()+6);}}
   pop(`${st}층 돌파! 금화 +${fmt(g)}${rb?` · 루비 +${rb}`:''}${first?' (첫 돌파)':''}`,first?'#ffe28a':'#fff3cf',0,PL()+8);
   R.is++;G.stage=R.is;$('hs').textContent=`무한 ${R.is}층`;R.t=0;R.finalUp=false;R.T=Math.max(20,30-R.is*.1);R.flash=.5;R.flashC='255,230,150';save();
-  if(st%5===0)setTimeout(()=>{if(R&&R.inf&&R.state==='run')openBuff();},700);}
+  floorBan(R.is,`적 전투력 ×${EPOW().toFixed(1)}${(R.adm||1)>1.05?' (내 화력에 맞춰 강화됨)':''}`);
+  if(st%5===0)setTimeout(()=>{if(R&&R.inf&&R.state==='run')openBuff();},1900);}
 const RANK_DB='https://top-load-default-rtdb.firebaseio.com';
 const PID=(()=>{try{let v=localStorage.getItem('topRoadPID');if(!v){v=Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem('topRoadPID',v);}return v;}catch(e){return 'anon';}})();
 const RKEY=()=>PID+'_'+SLOT;
@@ -2000,7 +2009,7 @@ $('infClose').addEventListener('click',()=>{$('inf').hidden=true;$('menu').hidde
 function infEnter(){if(INFBAK)return;INFBAK={team:G.team,heroes:G.heroes,hsk:G.hsk,upS:G.upS,upA:G.upA,upR:G.upR,upD:G.upD,upT:G.upT,upG:G.upG};
   G.team=[];G.heroes={...G.heroes};G.hsk={};G.upS=G.upA=G.upR=G.upD=G.upT=G.upG=0;}
 function infExit(){if(!INFBAK)return;Object.assign(G,INFBAK);INFBAK=null;applyAllSk();save();}
-$('infGo').addEventListener('click',()=>{auInit();auMode('battle');infEnter();G.diff='inf';G.stage=1;newRun();R.inf=true;R.is=1;R.T=30;R.infG=0;R.infR=0;R.n=25;R.prevN=25;R.ibuf=[];$('hs').textContent='무한 1층';$('he').textContent=EPOW().toFixed(1);$('inf').hidden=true;$('menu').hidden=true;pop('무한 모드 · 1층','#d6a8ff',0,PL()+9);});
+$('infGo').addEventListener('click',()=>{auInit();auMode('battle');infEnter();G.diff='inf';G.stage=1;newRun();R.inf=true;R.is=1;R.T=30;R.infG=0;R.infR=0;R.n=25;R.prevN=25;R.ibuf=[];$('hs').textContent='무한 1층';floorBan(1,'끝까지 버텨라!');R.adm=1;$('he').textContent=EPOW().toFixed(1);$('inf').hidden=true;$('menu').hidden=true;pop('무한 모드 · 1층','#d6a8ff',0,PL()+9);});
 const RB=[{k:'s',name:'무한',u:v=>`${v}층`},{k:'e',name:'쉬움'},{k:'no',name:'보통'},{k:'h',name:'어려움'},{k:'he',name:'헬'}];
 const stTxt=v=>v>0?`${Math.ceil(v/10)}-${(v-1)%10+1}`:'-';
 let RTAB='s',RCACHE=null;
