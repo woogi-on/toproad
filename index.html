@@ -104,6 +104,13 @@ button[disabled]{opacity:.45;cursor:default}
 #instTxt ol{margin:0;padding-left:20px;display:grid;gap:6px;font-size:16px}#instTxt p{font-size:15px;color:#6d5d45;margin:0}
 .diff{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .diff button{min-height:42px;padding:4px 2px;font-size:16px;background:#e9dcbc;color:#2b2116;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.diff button.lock{opacity:.55;background:#bdb3a0}
+.chsel{display:flex;align-items:center;justify-content:center;gap:10px;width:100%}.chsel b{font-weight:400;font-size:20px;min-width:110px}.chsel button{min-height:36px;width:44px;padding:0;background:#6d5d45;font-size:15px}.chsel button:disabled{opacity:.3}
+.sgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;width:100%}
+.sgrid button{min-height:40px;padding:0;font-size:15px;background:#e9dcbc;color:#2b2116;box-shadow:0 3px 0 rgba(0,0,0,.2);border-radius:10px}
+.sgrid button.clr{background:#cfe8c4}.sgrid button.clr::after{content:'✓';font-size:11px;color:#2f8a3e;margin-left:1px}
+.sgrid button.nx{background:#ffd76a;animation:pulse 1s infinite alternate}.sgrid button.bs{border:2px solid #c9302c}
+.sgrid button.on{background:var(--dc);color:#fff;box-shadow:0 0 0 3px #fff3cf,0 3px 0 rgba(0,0,0,.3)}.sgrid button:disabled{opacity:.35;animation:none}
 .diff button.on{background:var(--dc);color:#fff;box-shadow:0 0 0 3px #fff3cf,0 3px 0 rgba(0,0,0,.3)}
 .dinfo{display:block;color:#6d5d45;font-size:13px;font-family:system-ui,sans-serif}
 .share{background:#3a9a4a;font-size:16px}.row .instb{min-width:0;font-size:16px;border-width:2px}
@@ -127,7 +134,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
   <div class="game" id="game">
     <canvas id="cv"></canvas>
     <div class="hud">
-      <span class="chip">스테이지 <span id="hs">1</span></span>
+      <span class="chip"><span id="hs">1</span></span>
       <span class="chip en">적 ×<span id="he">1</span></span>
       <span class="chip">금화 <span class="g" id="hg">0</span></span>
     </div>
@@ -137,7 +144,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
     <div class="ov" id="menu">
       <div class="mhead"><h1>탑로드</h1><p class="sub">좀비 디펜스</p></div>
       <button class="slotb" id="slotB">저장 1</button>
-      <div class="card stagecard"><p id="mstage" class="mst">스테이지 1</p><button class="go" id="start">출전!</button><div class="diff" id="diff"></div><small id="dinfo" class="dinfo"></small></div>
+      <div class="card stagecard"><div class="diff" id="diff"></div><div class="chsel"><button id="chP">◀</button><b id="chT">챕터 1</b><button id="chN">▶</button></div><div class="sgrid" id="sgrid"></div><p id="mstage" class="mst">스테이지 1</p><button class="go" id="start">출전!</button><small id="dinfo" class="dinfo"></small></div>
       <div class="tiles">
         <button class="tile t-att" id="attB">출석</button>
         <button class="tile t-quest" id="questB">퀘스트</button>
@@ -242,7 +249,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 const $=id=>document.getElementById(id);
 const cv=$('cv'),game=$('game');let ctx=cv.getContext('2d');
 let W=360,H=640,dpr=1;
-const DEFG=()=>({stage:1,best:1,gold:0,upS:0,upG:0,upA:0,upD:0,upT:0,upR:0,heroes:{kong:1,danbi:1,mungchi:1},team:['kong','danbi','mungchi'],auto:true,diff:'normal',speed:1});
+const DEFG=()=>({stage:1,best:1,gold:0,upS:0,upG:0,upA:0,upD:0,upT:0,upR:0,heroes:{kong:1,danbi:1,mungchi:1},team:['kong','danbi','mungchi'],auto:true,diff:'easy',speed:1,prog:{easy:0,normal:0,hard:0,hell:0},sel:{d:'easy',s:1}});
 const SLOTK=i=>'topRoadShooter_s'+i;
 let SLOT=1;try{SLOT=+localStorage.getItem('topRoadShooter_slot')||1;if(!localStorage.getItem(SLOTK(1))&&localStorage.getItem('topRoadShooter'))localStorage.setItem(SLOTK(1),localStorage.getItem('topRoadShooter'));}catch(e){}
 let G=DEFG();
@@ -332,8 +339,14 @@ function teamFx(){
 }
 function loadG(i){let g=DEFG();const st=readSlot(i);if(st)g={...g,...st};
   if(!g.heroes||typeof g.heroes!=='object')g.heroes={};for(const k in g.heroes)if(!HB[k])delete g.heroes[k];if(!Object.keys(g.heroes).length)g.heroes=DEFG().heroes;
-  if(!Array.isArray(g.team))g.team=[];g.team=g.team.filter(id=>HB[id]&&g.heroes[id]).slice(0,3);return g;}
-G=loadG(SLOT);
+  if(!Array.isArray(g.team))g.team=[];g.team=g.team.filter(id=>HB[id]&&g.heroes[id]).slice(0,3);
+  if(!st||!st.prog){const P0={easy:1,normal:1.9,hard:3.4,hell:6.2},old=(st&&st.stage)||1,P=(P0[(st&&st.diff)||'normal']||1.9)*STR(old-1);
+    g.prog={easy:0,normal:0,hard:0,hell:0};if(st&&old>1){let prev=1e9;for(const d of DK){let c=Math.max(0,Math.floor(Math.log(P/DIFF[d].hp)/Math.log(1.11))+1-DIFF[d].off);c=Math.min(c,prev);g.prog[d]=c;prev=Math.floor(c/10)*10;}}
+    let d='easy';for(const k of DK)if(k==='easy'||g.prog[DK[DK.indexOf(k)-1]]>=10)d=k;g.sel={d,s:Math.max(1,g.prog[d]+1)};}
+  for(const d of DK)g.prog[d]=g.prog[d]||0;fixSel(g);return g;}
+function canPlay(g,d,st){const i=DK.indexOf(d);if(i<0||st<1||st>g.prog[d]+1)return false;return i===0||g.prog[DK[i-1]]>=Math.ceil(st/10)*10;}
+function dOpen(g,d){return canPlay(g,d,1);}
+function fixSel(g){let{d,s}=g.sel||{};if(!canPlay(g,d,s)){d=DK.includes(d)&&dOpen(g,d)?d:'easy';s=Math.min(Math.max(1,s||1),g.prog[d]+1);while(s>1&&!canPlay(g,d,s))s--;}g.sel={d,s};g.diff=d;g.stage=s+DIFF[d].off;}
 
 const startN=()=>10+G.upS*5;
 const UPS=[
@@ -357,14 +370,17 @@ const THEMES=[
   {name:'불타는 화산',sky:['#2a0f0f','#7a2a1a','#d8643a'],sun:'#ffb070',r1:'#5a2a24',r2:'#3d1c18',cas:'#2a1210',hill:'#3a2a24',g1:'#4a3a30',g2:'#544236',fog:'255,120,60',cloud:'rgba(90,60,60,.6)',shade:'rgba(80,10,0,.12)'}
 ];
 const DIFF={
-  easy:{name:'쉬움',hp:1,dmg:1,spawn:1.05,boss:1.1,neg:.25,rew:.6,slam:.09,col:'#3a9a4a',desc:'처음 해보는 사람용'},
-  normal:{name:'보통',hp:1.9,dmg:1.5,spawn:1.2,boss:2.1,neg:.35,rew:1,slam:.13,col:'#2f6fe0',desc:'강화를 꾸준히 해야 깰 수 있어요'},
-  hard:{name:'어려움',hp:3.4,dmg:2.2,spawn:1.5,boss:3.8,neg:.45,rew:1.4,slam:.17,col:'#e8a920',desc:'더 많이, 훨씬 단단하게 · 보상 1.4배'},
-  hell:{name:'헬',hp:6.2,dmg:3.2,spawn:1.9,boss:7,neg:.55,rew:2,slam:.24,col:'#8e1c1c',desc:'좀비 해일 · 마이너스 관문 절반 이상 · 보상 2배'}
+  easy:{name:'쉬움',off:0,hp:1,dmg:1,spawn:1.05,boss:1.1,neg:.25,rew:.8,slam:.09,col:'#3a9a4a',desc:'모든 챕터의 시작 · 보상 ×0.8'},
+  normal:{name:'보통',off:12,hp:1.7,dmg:1.35,spawn:1.15,boss:1.8,neg:.35,rew:1.1,slam:.12,col:'#2f6fe0',desc:'쉬움 같은 챕터를 깨면 열려요 · 보상 ×1.1'},
+  hard:{name:'어려움',off:24,hp:2.6,dmg:1.7,spawn:1.3,boss:2.8,neg:.45,rew:1.5,slam:.16,col:'#e8a920',desc:'보통 같은 챕터를 깨면 열려요 · 보상 ×1.5'},
+  hell:{name:'헬',off:36,hp:4,dmg:2.2,spawn:1.45,boss:4.4,neg:.55,rew:2.1,slam:.22,col:'#8e1c1c',desc:'어려움 같은 챕터를 깨면 열려요 · 보상 ×2.1'}
 };
+const DK=['easy','normal','hard','hell'];
+const RS=()=>G.sel?G.sel.s:G.stage,RCH=()=>chap(RS());
 const D=()=>DIFF[G.diff]||DIFF.normal;
 const chap=st=>Math.floor((st-1)/10);
-const TH=()=>THEMES[chap(G.stage)%THEMES.length];
+G=loadG(SLOT);
+const TH=()=>THEMES[RCH()%THEMES.length];
 const BPRE=['','분노한 ','고대 ','심연의 ','불멸의 '];
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -515,8 +531,8 @@ function spawnZombie(horde,fx,fz){
 function spawnRow(k,z){for(let i=0;i<k;i++)spawnZombie(true,-.9+1.8*(i+.5)/k+rnd(-.06,.06),z+rnd(-.2,.2));}
 function spawnBoss(final){SFX.roar();
   const st=G.stage,b=BOSSES[(st-1+R.mid+(final?2:0))%BOSSES.length],cp=chap(st);
-  const E=(12+st*2)*(1+3*Math.min(1,R.t/R.T))*1.35,hp=Math.max(150,8*E*1.6*STR(st)*.7)*D().boss*(final?1.6:1)*(st<=2?.55:st<=4?.75:1);
-  R.ents.push({t:'boss',k:b.k,name:(final?'최종 ':'')+BPRE[Math.min(cp,4)]+b.name+(cp>4?` Lv${cp}`:''),x:0,z:PL()+SPAWNZ,hp,max:hp,spd:1,slam:2.4,anim:0,hit:0,final});
+  const E=(12+st*2)*(1+3*Math.min(1,R.t/R.T))*1.35,hp=Math.max(150,8*E*1.6*STR(st)*.7)*D().boss*(final?1.6:1)*(final&&RS()%10===0?1.9:1)*(st<=2?.55:st<=4?.75:1);
+  const CB=final&&RS()%10===0;R.ents.push({t:'boss',k:b.k,cb:CB,name:(CB?'챕터 보스 ':final?'최종 ':'')+BPRE[Math.min(cp,4)]+b.name+(cp>4?` Lv${cp}`:''),x:0,z:PL()+SPAWNZ,hp,max:hp,spd:1,slam:2.4,anim:0,hit:0,final});
   pop((final?'최종 보스 ':'')+b.name+' 등장!','#ff8a80',0,PL()+8);R.flash=.4;R.flashC='255,60,50';
 }
 const foes=()=>R.ents.filter(e=>!e.dead&&(e.t==='z'||e.t==='boss'));
@@ -660,7 +676,7 @@ function update(dt){
   R.itemT-=dt;if(R.itemT<=0&&R.t<R.T-2){R.itemT=rnd(2.2,3.8);spawnItem();}
   R.comboT-=dt;if(R.comboT<=0&&R.combo>0){if(R.combo>=50)pop(`콤보 ${fmt(R.combo)} 종료`,'#ffe28a',R.x,PL()+3);R.combo=0;R.feverAt=300;}R.comboPop=Math.max(0,R.comboPop-dt*3);
   R.crateT-=dt;if(R.crateT<=0&&R.t<R.T-4){R.crateT=rnd(8,11)/R.fx.crate;const m=sc()*(1+R.t/R.T);if(Math.random()<.5){const k=Math.round(3+G.stage*.8+R.n*.06);R.ents.push({t:'barrel',x:pick([-.55,-.2,.2,.55]),z:PL()+28,hp:Math.round(14*m*(1+k*.05)),max:Math.round(14*m*(1+k*.05)),k,hit:0});}else R.ents.push({t:'crate',x:pick([-.55,-.2,.2,.55]),z:PL()+28,hp:28*m,max:28*m,buff:pick(BUFFS),hit:0});}
-  const mids=G.stage%5===0||G.stage>=8?[.33,.66]:[.5];
+  const mids=RS()%5===0||G.stage>=8?[.33,.66]:[.5];
   if(R.mid<mids.length&&R.t>=R.T*mids[R.mid]){spawnBoss(false);R.mid++;}
   if(!R.finalUp&&R.t>=R.T){R.finalUp=true;spawnBoss(true);}
   // 사격
@@ -698,8 +714,12 @@ function finish(win){if(R.state!=='done'){if(win)SFX.win();else SFX.lose();auMod
   const st=G.stage;R.state='done';const S=G.stats||(G.stats={});S.kills=(S.kills||0)+R.kills;S.bosses=(S.bosses||0)+R.bk;S.gates=(S.gates||0)+R.gates;S.crates=(S.crates||0)+R.crates;S.plays=(S.plays||0)+1;if(win)S.wins=(S.wins||0)+1;
   setTimeout(()=>{
     const mul=(1+G.upG*.1)*Math.pow(1.06,st)*D().rew*(R.goldH||1);
-    if(win){const reward=Math.round((12+st*4+R.kills*.02+Math.min(20,Math.ceil(R.n)*.04)+R.bonus)*mul);G.gold+=reward;G.stage++;G.best=Math.max(G.best||1,G.stage);save();
-      $('rt').textContent='승리!';$('rp').textContent=`좀비 ${fmt(R.kills)}마리 처치 · 살아남은 병사 ${fmt(Math.ceil(R.n))}명 · 금화 +${fmt(reward)}`;$('rb').textContent='다음 스테이지';}
+    if(win){const d=G.sel.d,rs=G.sel.s,first=rs>G.prog[d],cb=rs%10===0;let reward=Math.round((12+st*4+R.kills*.02+Math.min(20,Math.ceil(R.n)*.04)+R.bonus)*mul);let ex='';
+      if(first){const fb=Math.round(reward*(cb?2.5:.5));reward+=fb;ex=cb?` (챕터 첫 클리어 보너스 +${fmt(fb)})`:` (첫 클리어 +${fmt(fb)})`;G.prog[d]=rs;}
+      G.gold+=reward;G.best=Math.max(G.best||1,st+1);const unl=[];
+      if(first&&cb){const c=rs/10,i=DK.indexOf(d);unl.push(`${DIFF[d].name} 챕터 ${c+1}`);if(i<3&&G.prog[DK[i+1]]>=(c-1)*10)unl.push(`${DIFF[DK[i+1]].name} 챕터 ${c}`);}
+      if(canPlay(G,d,rs+1))G.sel={d,s:rs+1};fixSel(G);save();
+      $('rt').textContent=cb?'챕터 클리어!':'승리!';$('rp').innerHTML=`좀비 ${fmt(R.kills)}마리 처치 · 살아남은 병사 ${fmt(Math.ceil(R.n))}명<br>금화 +${fmt(reward)}${ex}`+(unl.length?`<br><b style="color:#ffe28a">새로 열림: ${unl.join(', ')}</b>`:'');$('rb').textContent='계속';}
     else{const reward=Math.round((2+st+R.kills*.006+R.bonus*.4)*mul);G.gold+=reward;save();
       $('rt').textContent='패배…';$('rp').textContent=`좀비 ${fmt(R.kills)}마리 처치 · 금화 +${fmt(reward)}`;$('rb').textContent='강화하러 가기';}
     $('res').hidden=false;$('skills').innerHTML='';hudUp();
@@ -1288,7 +1308,7 @@ const RW=.46,KZ=23;
 const THX=[{road:'#d9ccae',road2:'#cbbd9c',wall:'#b9ad94',wallT:'#e4d9c0',deco:'tree'},{road:'#d8b994',road2:'#c9a882',wall:'#a8735a',wallT:'#cf9a7c',deco:'rock'},
   {road:'#5d636c',road2:'#535860',wall:'#9aa8b8',wallT:'#e8f0f8',deco:'pine'},{road:'#5a5670',road2:'#4f4b64',wall:'#3e3a52',wallT:'#6a6488',deco:'dead'},{road:'#4a3a34',road2:'#3e302a',wall:'#2a1e1a',wallT:'#5a3a2e',deco:'lava'}];
 function drawWorld(time){
-  const T=TH(),X=THX[chap(G.stage)%5];
+  const T=TH(),X=THX[RCH()%5];
   ctx.fillStyle=T.g1;ctx.fillRect(0,0,W,H);
   const z0=R.z-2,far=R.z+50,s0=Math.floor(R.z/3)*3;
   for(let z=s0+48;z>=s0-3;z-=3){if((z/3)%2)continue;quad(proj(-8,z),proj(8,z),proj(8,z+3),proj(-8,z+3),T.g2);}
@@ -1466,12 +1486,14 @@ const portrait=h=>`<span class="pt" style="background:${h.col}">${esc(h.name[0])
 const tierCls=t=>'tier t'+t[0];
 function hudUp(){
   {const qn=qReady(),qb=$('questB');qb.textContent=qn?`퀘스트 보상 ${qn}개!`:'퀘스트';qb.classList.toggle('ready',qn>0);}
-  $('slotB').textContent=`저장 ${SLOT} · 바꾸기`;{const b=$('attB'),rd=attReady();b.textContent=rd?'출석 보상 받기!':`출석 ${G.att?G.att.streak:0}일째 · 내일 또 와요`;b.classList.toggle('ready',rd);}$('hs').textContent=G.stage;$('hg').textContent=fmt(G.gold);$('he').textContent=EPOW().toFixed(1);$('mstage').textContent=`스테이지 ${G.stage} · 중간 보스 ${G.stage%5===0||G.stage>=8?2:1}마리 + 최종 보스`;
-  $('diff').innerHTML=Object.entries(DIFF).map(([k,d])=>`<button data-d="${k}" style="--dc:${d.col}" class="${(G.diff||'normal')===k?'on':''}">${d.name}</button>`).join('');
-  $('dinfo').textContent=`${D().desc} · 적 체력 ×${D().hp} · 보상 ×${D().rew}`;
+  $('slotB').textContent=`저장 ${SLOT} · 바꾸기`;{const b=$('attB'),rd=attReady();b.textContent=rd?'출석 보상 받기!':`출석 ${G.att?G.att.streak:0}일째 · 내일 또 와요`;b.classList.toggle('ready',rd);}$('hs').textContent=`${D().name} ${RCH()+1}-${(RS()-1)%10+1}`;$('hg').textContent=fmt(G.gold);$('he').textContent=EPOW().toFixed(1);fixSel(G);{const d=G.sel.d,rs=G.sel.s,c=chap(rs);$('mstage').textContent=`${DIFF[d].name} ${c+1}-${(rs-1)%10+1} · `+(rs%10===0?'챕터 보스 (매우 강함!)':`중간 보스 ${rs%5===0||G.stage>=8?2:1}마리 + 최종 보스`);
+  $('chT').textContent=`챕터 ${c+1}`;$('chP').disabled=c===0;$('chN').disabled=!canPlay(G,d,(c+1)*10+1);
+  let h='';for(let k=c*10+1;k<=c*10+10;k++){const ok=canPlay(G,d,k);h+=`<button data-s="${k}" style="--dc:${DIFF[d].col}" class="${k===rs?'on':k<=G.prog[d]?'clr':ok?'nx':''}${k%10===0?' bs':''}" ${ok?'':'disabled'}>${k%10===0?'B':(k-1)%10+1}</button>`;}$('sgrid').innerHTML=h;}
+  $('diff').innerHTML=Object.entries(DIFF).map(([k,d])=>`<button data-d="${k}" style="--dc:${d.col}" class="${G.sel.d===k?'on':dOpen(G,k)?'':'lock'}">${dOpen(G,k)?'':'🔒'}${d.name}</button>`).join('');
+  $('dinfo').textContent=`${D().desc} · 적 전투력 ×${EPOW().toFixed(1)}`;
   $('ups').innerHTML=UPS.map(u=>{const c=upCost(u),mx=u.max&&G[u.k]>=u.max;return `<div class="up"><span>${u.name} <b>${u.show()}</b> <span style="font-size:13px;color:#6d5d45">Lv ${G[u.k]||0}</span><small>${u.desc}</small></span><span class="b2"><button class="sm" data-u="${u.k}" ${mx||G.gold<c?'disabled':''}>${mx?'최대':fmt(c)}</button>${mx?'':(()=>{const t=up10(u);return `<button class="sm x10" data-u10="${u.k}" ${G.gold<t.c?'disabled':''}>×${t.n} ${fmt(t.c)}</button>`;})()}</span></div>`;}).join('');
   const st=G.stage,hp=HEROES.length;
-  $('power').innerHTML=`<div class="me">아군 공격력<b>×${ourA().toFixed(2)}</b></div><div class="en">적 전투력<b>×${EPOW().toFixed(2)}</b></div><div>지역<b style="font-size:16px">${chap(st)+1}장 ${TH().name}</b></div><div>최고 기록<b style="font-size:16px">${G.best||st} 스테이지</b></div>`;
+  $('power').innerHTML=`<div class="me">아군 공격력<b>×${ourA().toFixed(2)}</b></div><div class="en">적 전투력<b>×${EPOW().toFixed(2)}</b></div><div>지역<b style="font-size:16px">${RCH()+1}장 ${TH().name}</b></div><div>진행도<b style="font-size:13px;line-height:1.3">${DK.map(k=>`${DIFF[k].name} ${G.prog[k]}`).join(' · ')}</b></div>`;
   $('team').innerHTML=[0,1,2].map(i=>{const id=G.team[i];if(!id)return `<div class="slot empty">빈 자리</div>`;const h=HB[id];
     return `<div class="slot">${portrait(h)}<span>${esc(h.name)}<span class="${tierCls(h.tier)}">${h.tier}</span><small style="display:block;color:#6d5d45;font-size:12px">Lv ${lv(id)} · ${esc(h.skill)}</small></span></div>`;}).join('');
   $('summon').textContent=`1회 소환 ${fmt(SUMMON)}`;$('summon').disabled=G.gold<SUMMON;$('summon10').textContent=`10회 소환 ${fmt(SUMMON*9)}`;$('summon10').disabled=G.gold<SUMMON*9;
@@ -1519,7 +1541,7 @@ function ask(title,text,fn){$('cfT').textContent=title;$('cfP').textContent=text
 function switchSlot(i,fresh){save();SLOT=i;if(fresh){try{localStorage.removeItem(SLOTK(i))}catch(e){}}G=loadG(i);save();newRun();R.state='idle';setTimeout(()=>{if(!G.welcome)openWelcome();},50);$('skills').innerHTML='';spdUi();hudUp();}
 function renderSlots(){
   $('slist').innerHTML=[1,2,3].map(i=>{const d=i===SLOT?G:readSlot(i),cur=i===SLOT;
-    const info=d?`스테이지 ${d.stage} · 금화 ${fmt(d.gold||0)} · ${(DIFF[d.diff]||DIFF.normal).name} · 영웅 ${Object.keys(d.heroes||{}).length}명`:'비어 있음';
+    const info=d?`${d.sel?`${(DIFF[d.sel.d]||DIFF.easy).name} ${chap(d.sel.s)+1}-${(d.sel.s-1)%10+1}`:'스테이지 '+d.stage} · 금화 ${fmt(d.gold||0)} · 영웅 ${Object.keys(d.heroes||{}).length}명`:'비어 있음';
     return `<div class="sl${cur?' cur':''}"><div><b style="font-weight:400">저장 ${i}${cur?' (플레이 중)':''}</b><small>${info}</small></div><div class="bt">${cur?'':d?`<button data-load="${i}">불러오기</button>`:`<button data-new="${i}">새로 시작</button>`}${d?`<button class="danger" data-del="${i}">${cur?'초기화':'삭제'}</button>`:''}</div></div>`;}).join('');
 }
 $('slotB').addEventListener('click',()=>{renderSlots();$('menu').hidden=true;$('slots').hidden=false;});
@@ -1590,14 +1612,19 @@ $('wClose').addEventListener('click',()=>{$('welcome').hidden=true;if(attReady()
 $('attClose').addEventListener('click',()=>{$('att').hidden=true;$('menu').hidden=false;hudUp();});
 $('openH').addEventListener('click',()=>{$('snote').textContent='';$('menu').hidden=true;$('heroes').hidden=false;hudUp();});
 $('closeH').addEventListener('click',()=>{$('heroes').hidden=true;$('menu').hidden=false;hudUp();});
-$('diff').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;G.diff=b.dataset.d;save();hudUp();});
+$('diff').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=b.dataset.d;
+  if(!dOpen(G,d)){const p=DK[DK.indexOf(d)-1];ask('잠겨 있어요',`${DIFF[p].name} 챕터 1을 모두 깨면 ${DIFF[d].name} 모드가 열려요.`,()=>{});return;}
+  G.sel={d,s:G.prog[d]+1};fixSel(G);save();hudUp();});
+$('sgrid').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||b.disabled)return;G.sel={d:G.sel.d,s:+b.dataset.s};fixSel(G);save();hudUp();});
+$('chP').addEventListener('click',()=>{const c=chap(G.sel.s);if(c<1)return;G.sel.s=Math.min((c-1)*10+10,G.prog[G.sel.d]+1);G.sel.s=Math.max((c-1)*10+1,Math.min(G.sel.s,(c-1)*10+10));fixSel(G);save();hudUp();});
+$('chN').addEventListener('click',()=>{const c=chap(G.sel.s),d=G.sel.d;if(!canPlay(G,d,(c+1)*10+1))return;let s2=(c+1)*10+1;while(s2<(c+2)*10&&canPlay(G,d,s2+1))s2++;G.sel.s=s2;fixSel(G);save();hudUp();});
 function up10(u){let c=0,n=0,l=G[u.k]||0;while(n<10&&!(u.max&&l>=u.max)){c+=Math.round(u.base*Math.pow(u.g,l));l++;n++;}return{c,n};}
 function lv10(id){let c=0,l=lv(id);for(let i=0;i<10;i++){c+=Math.round(GLV[HB[id].tier]*Math.pow(l,1.5));l++;}return c;}
 
 $('ups').addEventListener('click',e=>{const b10=e.target.closest('[data-u10]');if(b10){const u=UPS.find(x=>x.k===b10.dataset.u10),t=up10(u);if(G.gold<t.c||!t.n)return;G.gold-=t.c;stat('ups',t.n);G[u.k]=(G[u.k]||0)+t.n;save();hudUp();return;}
   const b=e.target.closest('[data-u]');if(!b)return;const u=UPS.find(x=>x.k===b.dataset.u),c=upCost(u);if(G.gold<c||(u.max&&G[u.k]>=u.max))return;G.gold-=c;stat('ups',1);G[u.k]=(G[u.k]||0)+1;save();hudUp();});
 $('pauseB').addEventListener('pointerdown',e=>e.stopPropagation());
-$('pauseB').addEventListener('click',()=>{if(!R||R.state!=='run')return;PAUSED=true;$('pinfo').textContent=`스테이지 ${G.stage} · 병사 ${fmt(Math.ceil(R.n))}명 · 좀비 ${fmt(R.kills)}마리 처치`;$('pause').hidden=false;if(AU.ctx)AU.ctx.suspend();});
+$('pauseB').addEventListener('click',()=>{if(!R||R.state!=='run')return;PAUSED=true;$('pinfo').textContent=`${D().name} ${RCH()+1}-${(RS()-1)%10+1} · 병사 ${fmt(Math.ceil(R.n))}명 · 좀비 ${fmt(R.kills)}마리 처치`;$('pause').hidden=false;if(AU.ctx)AU.ctx.suspend();});
 $('resumeB').addEventListener('click',()=>{$('pause').hidden=true;PAUSED=false;if(AU.ctx)AU.ctx.resume();});
 $('quitB').addEventListener('click',()=>ask('나가기','이번 판을 포기하고 메뉴로 나갈까요? 이번 판 보상은 받지 못해요.',()=>{PAUSED=false;if(AU.ctx)AU.ctx.resume();R.state='done';auMode('menu');$('skills').innerHTML='';$('menu').hidden=false;hudUp();}));
 let SETFROM='menu';
@@ -1638,7 +1665,7 @@ $('rb').addEventListener('click',()=>{$('res').hidden=true;$('menu').hidden=fals
   $('shareB').addEventListener('click',async()=>{
     let inFrame=false;try{inFrame=window.self!==window.top}catch(e){inFrame=true}
     if(inFrame){toast('GitHub에 올린 앱 주소에서 공유할 수 있어요');return;}
-    const url=appUrl(),text=`탑로드 좀비 디펜스 같이 하자! 나는 ${D().name} ${G.stage}스테이지까지 왔어. 링크 열고 [앱 설치]하면 바로 깔려!`;
+    const url=appUrl(),text=`탑로드 좀비 디펜스 같이 하자! 나는 ${D().name} ${RCH()+1}-${(RS()-1)%10+1}까지 왔어. 링크 열고 [앱 설치]하면 바로 깔려!`;
     if(navigator.share){try{await navigator.share({title:'탑로드 좀비 디펜스',text,url});return;}catch(e){if(e&&e.name==='AbortError')return;}}
     try{await navigator.clipboard.writeText(text+'\n'+url);toast('링크를 복사했어요. 카톡에 붙여넣기 하세요');return;}catch(e){}
     $('shareUrl').value=text+' '+url;$('menu').hidden=true;$('shareOv').hidden=false;
