@@ -86,6 +86,7 @@ button[disabled]{opacity:.45;cursor:default}
 .bnav button i{font-style:normal;font-size:21px;filter:grayscale(.5)}
 .bnav button.on{color:#ffe28a;background:rgba(240,180,41,.16)}.bnav button.on i{filter:none;transform:scale(1.12)}
 .bnav button em,.qtabs em{position:absolute;top:3px;right:12%;min-width:17px;height:17px;border-radius:9px;background:#e2473a;color:#fff;font-style:normal;font-size:11px;line-height:17px;padding:0 4px;font-family:system-ui,sans-serif}
+.rtabs{grid-template-columns:repeat(5,1fr)!important}.rtabs button{font-size:14px;min-height:38px;padding:0}
 .qtabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;max-width:340px;background:rgba(0,0,0,.3);padding:4px;border-radius:14px}
 .qtabs button{position:relative;min-height:42px;font-size:16px;background:transparent;box-shadow:none;color:#d8d0c0}.qtabs button.on{background:#f0b429;color:#2b2116;box-shadow:0 3px 0 #a8760f}
 .qtabs em{top:-4px;right:6px}.qdesc{font-size:13px!important;font-family:system-ui,sans-serif;margin:0 0 6px!important;color:#fff3cf}
@@ -224,7 +225,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
         <button class="tile t-rank" id="rankB2">🏆 랭킹</button>
         <button class="tile t-att" id="attB2">출석 체크</button>
       </div>
-      <p style="font-size:13px;font-family:system-ui,sans-serif;color:#fff3cf;opacity:.8">탑로드 좀비 디펜스 · v26</p>
+      <p style="font-size:13px;font-family:system-ui,sans-serif;color:#fff3cf;opacity:.8">탑로드 좀비 디펜스 · v27</p>
     </div>
     <div class="ov" id="slots" hidden>
       <h2>저장 슬롯</h2>
@@ -297,9 +298,10 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
     </div>
     <div class="ov" id="rank" hidden>
       <h2>랭킹</h2>
+      <div class="qtabs rtabs" id="rtabs"></div>
       <p id="rankMe" style="font-size:16px"></p>
       <div class="list" id="rlist"></div>
-      <small style="font-family:system-ui,sans-serif;font-size:12px;color:#fff3cf;max-width:340px">무한 모드 최고 층 기록이에요. 이 기기에 저장된 기록(저장 슬롯 전체)이 표시되고, [기록 자랑하기]로 친구에게 내 기록을 보낼 수 있어요.</small>
+      <small style="font-family:system-ui,sans-serif;font-size:12px;color:#fff3cf;max-width:340px">무한 모드는 최고 층, 쉬움~헬은 가장 멀리 깬 스테이지로 순위를 매겨요. 이름은 설정에서 바꾼 닉네임으로 나와요.</small>
       <div class="row"><button id="rankShare">기록 자랑하기</button><button id="rankClose">돌아가기</button></div>
     </div>
     <div class="ov pullov" id="pullOv" hidden>
@@ -889,11 +891,16 @@ function infUp(e){const st=R.is,first=st>(G.infBest||0),mul=(1+G.upG*.04)*Math.p
   pop(`${st}층 돌파! 금화 +${fmt(g)}${rb?` · 루비 +${rb}`:''}${first?' (첫 돌파)':''}`,first?'#ffe28a':'#fff3cf',0,PL()+8);
   R.is++;G.stage=R.is;$('hs').textContent=`무한 ${R.is}층`;R.t=0;R.finalUp=false;R.T=Math.max(20,30-R.is*.1);R.flash=.5;R.flashC='255,230,150';save();
   if(st%5===0)setTimeout(()=>{if(R&&R.inf&&R.state==='run')openBuff();},700);}
-const RANK_DB='';
+const RANK_DB='https://top-load-default-rtdb.firebaseio.com';
 const PID=(()=>{try{let v=localStorage.getItem('topRoadPID');if(!v){v=Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem('topRoadPID',v);}return v;}catch(e){return 'anon';}})();
-async function rankSubmit(st){if(!RANK_DB||st<1)return;const key=PID+'_'+SLOT;try{const cur=await (await fetch(`${RANK_DB}/rank/${key}.json`)).json();
-  if(cur&&cur.s>=st&&cur.n===(G.nick||'')) return;await fetch(`${RANK_DB}/rank/${key}.json`,{method:'PUT',body:JSON.stringify({n:(G.nick||`용사${PID.slice(0,4)}`).slice(0,10),s:Math.max(st,cur&&cur.s||0),d:today(),t:Date.now()})});}catch(e){}}
-async function rankFetch(){if(!RANK_DB)return null;try{const r=await fetch(`${RANK_DB}/rank.json?orderBy="s"&limitToLast=100`);if(!r.ok)return null;const o=await r.json()||{};return Object.entries(o).map(([k,v])=>({...v,k})).sort((a,b)=>b.s-a.s||a.t-b.t);}catch(e){return null;}}
+const RKEY=()=>PID+'_'+SLOT;
+let rankBusy=false;
+async function rankSync(){if(!RANK_DB||INFBAK)return;const P=G.prog||{};if(!(G.infBest||P.easy))return;
+  const rec={n:(G.nick||`용사${PID.slice(0,4)}`).slice(0,10),s:G.infBest||0,e:P.easy||0,no:P.normal||0,h:P.hard||0,he:P.hell||0,d:today(),t:Date.now()};
+  const sig=JSON.stringify([rec.n,rec.s,rec.e,rec.no,rec.h,rec.he]);if(G.rsig===sig)return;
+  try{const r=await fetch(`${RANK_DB}/rank/${RKEY()}.json`,{method:'PUT',body:JSON.stringify(rec)});if(r.ok){G.rsig=sig;save();}}catch(e){}}
+function rankSubmit(){setTimeout(rankSync,1200);}
+async function rankFetch(){if(!RANK_DB)return null;try{const r=await fetch(`${RANK_DB}/rank.json`,{cache:'no-store'});if(!r.ok)return null;const o=await r.json()||{};return Object.entries(o).map(([k,v])=>({...v,k}));}catch(e){return null;}}
 function rankAdd(st){if(st<1)return;let L=[];try{L=JSON.parse(localStorage.getItem('topRoadRank'))||[]}catch(e){}
   L.push({n:G.nick||`플레이어${SLOT}`,s:st,d:today()});L.sort((a,b)=>b.s-a.s);L=L.slice(0,20);try{localStorage.setItem('topRoadRank',JSON.stringify(L))}catch(e){}}
 function finish(win){setTimeout(livesUi,0);if(R.state!=='done'){if(win)SFX.win();else SFX.lose();auMode('menu');}
@@ -908,7 +915,7 @@ function finish(win){setTimeout(livesUi,0);if(R.state!=='done'){if(win)SFX.win()
       const DR={easy:1,normal:1.5,hard:2.2,hell:3}[d]||1,rb=Math.round((2+chap(rs))*DR*(first?3:1))+(first&&cb?20:0);G.ruby=(G.ruby||0)+rb;ex+=`<br><b style="color:#ff8aa0">루비 +${rb}</b>`+(R.crys?` · <b style="color:#d6a8ff">크리스탈 +${R.crys}</b>`:'');
       G.gold+=reward;G.best=Math.max(G.best||1,st+1);const unl=[];
       if(first&&cb){const c=rs/10,i=DK.indexOf(d);unl.push(`${DIFF[d].name} 챕터 ${c+1}`);if(i<3&&G.prog[DK[i+1]]>=(c-1)*10)unl.push(`${DIFF[DK[i+1]].name} 챕터 ${c}`);}
-      if(canPlay(G,d,rs+1))G.sel={d,s:rs+1};fixSel(G);save();
+      if(canPlay(G,d,rs+1))G.sel={d,s:rs+1};fixSel(G);save();if(first)rankSubmit();
       $('rt').textContent=cb?'챕터 클리어!':'승리!';$('rp').innerHTML=`좀비 ${fmt(R.kills)}마리 처치 · 살아남은 병사 ${fmt(Math.ceil(R.n))}명<br>금화 +${fmt(reward)}${ex}`+(unl.length?`<br><b style="color:#ffe28a">새로 열림: ${unl.join(', ')}</b>`:'');$('rb').textContent='계속';}
     else{const reward=Math.round((2+st+R.kills*.006+R.bonus*.4)*mul);G.gold+=reward;save();
       $('rt').textContent=R.lives<=0?'방어선 붕괴…':'패배…';$('rp').textContent=`좀비 ${fmt(R.kills)}마리 처치 · 금화 +${fmt(reward)}`;$('rb').textContent='강화하러 가기';}
@@ -1994,15 +2001,23 @@ function infEnter(){if(INFBAK)return;INFBAK={team:G.team,heroes:G.heroes,hsk:G.h
   G.team=[];G.heroes={...G.heroes};G.hsk={};G.upS=G.upA=G.upR=G.upD=G.upT=G.upG=0;}
 function infExit(){if(!INFBAK)return;Object.assign(G,INFBAK);INFBAK=null;applyAllSk();save();}
 $('infGo').addEventListener('click',()=>{auInit();auMode('battle');infEnter();G.diff='inf';G.stage=1;newRun();R.inf=true;R.is=1;R.T=30;R.infG=0;R.infR=0;R.n=25;R.prevN=25;R.ibuf=[];$('hs').textContent='무한 1층';$('he').textContent=EPOW().toFixed(1);$('inf').hidden=true;$('menu').hidden=true;pop('무한 모드 · 1층','#d6a8ff',0,PL()+9);});
-async function renderRank(){const me=PID+'_'+SLOT;$('rankMe').textContent=`내 최고 기록: ${G.infBest||0}층`;
-  const draw=(L,on)=>{$('rlist').innerHTML=(on?'<p style="font-size:14px;margin:0;color:#9fe08a">🌐 전체 플레이어 랭킹</p>':'<p style="font-size:13px;margin:0;color:#ffd0a0">📱 이 기기 기록 (온라인 랭킹 연결 전)</p>')+(L.length?L.slice(0,100).map((r,i)=>`<div class="rk${(on?r.k===me:r.s===(G.infBest||0))?' me':''}"><b>${i<3?['🥇','🥈','🥉'][i]:i+1}</b><span>${esc(r.n)}<small style="display:block;font-family:system-ui,sans-serif;font-size:11px;color:#8a7a5a">${r.d||''}</small></span><span>${r.s}층</span></div>`).join(''):'<p>아직 기록이 없어요. 무한 모드에 도전해 보세요!</p>');
-    if(on){const i=L.findIndex(r=>r.k===me);if(i>=0)$('rankMe').textContent=`내 순위 ${i+1}위 · 최고 ${G.infBest||0}층`;}};
-  let loc=[];try{loc=JSON.parse(localStorage.getItem('topRoadRank'))||[]}catch(e){}
-  if(!RANK_DB){draw(loc,false);return;}$('rlist').innerHTML='<p>랭킹 불러오는 중…</p>';if(G.infBest)rankSubmit(G.infBest);const L=await rankFetch();if(L)draw(L,true);else draw(loc,false);}
+const RB=[{k:'s',name:'무한',u:v=>`${v}층`},{k:'e',name:'쉬움'},{k:'no',name:'보통'},{k:'h',name:'어려움'},{k:'he',name:'헬'}];
+const stTxt=v=>v>0?`${Math.ceil(v/10)}-${(v-1)%10+1}`:'-';
+let RTAB='s',RCACHE=null;
+function drawRank(){const b=RB.find(x=>x.k===RTAB),me=RKEY(),myV=RTAB==='s'?(G.infBest||0):((G.prog||{})[{e:'easy',no:'normal',h:'hard',he:'hell'}[RTAB]]||0);
+  $('rtabs').innerHTML=RB.map(x=>`<button data-rt="${x.k}" class="${x.k===RTAB?'on':''}">${x.name}</button>`).join('');
+  let L,on=!!RCACHE;if(on)L=RCACHE.filter(r=>(r[RTAB]||0)>0).map(r=>({n:r.n,v:r[RTAB]||0,d:r.d,k:r.k,t:r.t||0})).sort((a,c)=>c.v-a.v||a.t-c.t);
+  else{let loc=[];try{loc=JSON.parse(localStorage.getItem('topRoadRank'))||[]}catch(e){}L=RTAB==='s'?loc.map(r=>({n:r.n,v:r.s,d:r.d})):[];}
+  const fmtV=v=>RTAB==='s'?`${v}층`:`${stTxt(v)}`;
+  const mi=on?L.findIndex(r=>r.k===me):-1;$('rankMe').textContent=`내 기록: ${RTAB==='s'?myV+'층':(myV?stTxt(myV)+' 클리어':'없음')}`+(mi>=0?` · ${mi+1}위 / ${L.length}명`:'');
+  $('rlist').innerHTML=(on?'<p style="font-size:14px;margin:0;color:#9fe08a">🌐 전체 플레이어 랭킹</p>':'<p style="font-size:13px;margin:0;color:#ffd0a0">📱 오프라인 · 이 기기 기록만 표시 중</p>')+
+    (L.length?L.slice(0,100).map((r,i)=>`<div class="rk${on&&r.k===me?' me':''}"><b>${i<3?['🥇','🥈','🥉'][i]:i+1}</b><span>${esc(r.n||'?')}<small style="display:block;font-family:system-ui,sans-serif;font-size:11px;color:#8a7a5a">${esc(r.d||'')}</small></span><span>${fmtV(r.v)}</span></div>`).join(''):'<p>아직 기록이 없어요. 첫 번째 주인공이 되어 보세요!</p>');}
+async function renderRank(){RCACHE=null;drawRank();$('rlist').innerHTML='<p>랭킹 불러오는 중…</p>';await rankSync();RCACHE=await rankFetch();drawRank();}
 $('rankB').addEventListener('click',()=>{renderRank();$('menu').hidden=true;$('rank').hidden=false;});
+$('rtabs').addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(!b)return;RTAB=b.dataset.rt;drawRank();});
 $('rankClose').addEventListener('click',()=>{$('rank').hidden=true;$('menu').hidden=false;hudUp();});
-$('rankShare').addEventListener('click',async()=>{const t=`탑로드 좀비 디펜스 무한 모드 ${G.infBest||0}층 돌파! 이길 수 있으면 도전해봐 👉 ${/^https?:/.test(location.protocol)?location.origin+location.pathname:location.href}`;try{if(navigator.share){await navigator.share({text:t});return;}}catch(e){return;}try{await navigator.clipboard.writeText(t);toast('기록 문구를 복사했어요!');}catch(e){toast(t);}});
-$('nickI').addEventListener('change',e=>{G.nick=e.target.value.trim().slice(0,10);save();});
+$('rankShare').addEventListener('click',async()=>{const t=`탑로드 좀비 디펜스 ${RTAB==='s'?`무한 모드 ${G.infBest||0}층 돌파`:`${RB.find(x=>x.k===RTAB).name} ${stTxt((G.prog||{})[{e:'easy',no:'normal',h:'hard',he:'hell'}[RTAB]]||0)} 클리어`}! 이길 수 있으면 도전해봐 👉 ${/^https?:/.test(location.protocol)?location.origin+location.pathname:location.href}`;try{if(navigator.share){await navigator.share({text:t});return;}}catch(e){return;}try{await navigator.clipboard.writeText(t);toast('기록 문구를 복사했어요!');}catch(e){toast(t);}});
+$('nickI').addEventListener('change',e=>{G.nick=e.target.value.trim().slice(0,10);save();rankSubmit();});
 const COUPONS={'2026':{tk:1,msg:'특수 영웅 소환권 1장 지급!'}};
 $('cpB').addEventListener('click',()=>{const c=$('cpI').value.trim().toUpperCase(),cp=COUPONS[c];G.cps=G.cps||{};
   if(!cp)$('cpMsg').textContent='올바르지 않은 쿠폰이에요.';else if(G.cps[c])$('cpMsg').textContent='이미 사용한 쿠폰이에요.';
@@ -2048,7 +2063,7 @@ if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWor
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
 
 newRun();R.state='idle';$('skills').innerHTML='';
-hudUp();resize();requestAnimationFrame(loop);
+hudUp();resize();requestAnimationFrame(loop);setTimeout(rankSync,3000);
 if(!G.welcome)openWelcome();else if(attReady())openAtt();
 }
 </script>

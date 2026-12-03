@@ -45,4 +45,4 @@ index.html을 바꾼 뒤 sw.js의 `toproad-v3`를 `toproad-v4`처럼 올려주�
 }
 ```
 4. 데이터베이스 주소(예: https://내프로젝트-default-rtdb.asia-southeast1.firebasedatabase.app)를 복사
-5. index.html 에서 `const RANK_DB='';` 를 `const RANK_DB='복사한주소';` 로 바꾸고 다시 업로드
+5. (완료) 현재 https://top-load-default-rtdb.firebaseio.com 에 연결되어 있어요.
