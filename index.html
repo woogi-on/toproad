@@ -30,6 +30,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%}
 .hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:6px;pointer-events:none}
 .chip{background:rgba(255,248,230,.92);color:var(--ink);border-radius:999px;padding:4px 12px;font-size:16px;box-shadow:0 3px 0 rgba(0,0,0,.25);white-space:nowrap}
 .chip .g{color:#b7790a}
+.spd{position:absolute;bottom:44px;left:10px;min-height:40px;padding:4px 14px;font-size:17px;background:rgba(20,30,50,.78);border:2px solid #fff3cf;border-radius:999px;z-index:2}
+.spd.x2{background:#e8a920;color:#2b2116}.spd.x3{background:#e2473a}
 .skills{position:absolute;right:8px;bottom:40px;display:flex;flex-direction:row-reverse;gap:6px;align-items:flex-end}
 .sk{position:relative;width:56px;height:56px;border-radius:50%;padding:0;min-height:0;display:grid;place-items:center;font-size:13px;line-height:1.05;text-align:center;border:3px solid #fff3cf;overflow:hidden;background:var(--c)}
 .sk::after{content:"";position:absolute;inset:0;background:conic-gradient(rgba(0,0,0,.6) calc(var(--p,0)*1turn),transparent 0)}
@@ -101,6 +103,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
       <span class="chip">스테이지 <span id="hs">1</span></span>
       <span class="chip">금화 <span class="g" id="hg">0</span></span>
     </div>
+    <button class="spd" id="spdB" aria-label="게임 속도">1배속</button>
     <div class="skills" id="skills"></div>
     <div class="ov" id="menu">
       <h1>탑로드</h1>
@@ -280,7 +283,7 @@ function spawnZombie(horde,fx,fz){
   if(st>=3)w.push(['brute',.1+Math.min(.2,st*.01)]);
   if(c>=1||st>=7)w.push(['skel',.3]);
   let tot=w.reduce((s,x)=>s+x[1],0),r=Math.random()*tot,k='walker';for(const[x,p]of w){r-=p;if(r<=0){k=x;break;}}
-  const t=ZT[k],m=sc()*(G.stage<=2?.75:.9)*(1+R.t/R.T*2.5);
+  const t=ZT[k],m=sc()*(G.stage<=2?.9:1.25)*(1+R.t/R.T*2.5);
   R.ents.push({t:'z',k,x:fx??rnd(-.9,.9),z:fz??PL()+SPAWNZ+rnd(0,6),hp:t.hp*m,max:t.hp*m,spd:t.spd*rnd(.85,1.15),dmg:t.dmg*(1+(st-1)*.06)*D().dmg,r:t.r,ph:Math.random()*9,hit:0});
 }
 function spawnRow(k,z){for(let i=0;i<k;i++)spawnZombie(true,-.9+1.8*(i+.5)/k+rnd(-.06,.06),z+rnd(-.2,.2));}
@@ -338,15 +341,19 @@ function fire(){
   const n=Math.ceil(R.n),cr=crowdR(R.n),cols=Math.min(n,8),inter=.16/(fireMul()*R.buff.rate);
   const total=n*1.6*R.A*(1+R.atk)*R.buff.dmg*inter,shots=cols*(1+R.buff.spread*2),dmg=total/shots;
   for(let i=0;i<cols;i++){const x=R.x+(cols>1?(i/(cols-1)-.5)*cr*1.5:0);
-    for(let k=-R.buff.spread;k<=R.buff.spread;k++)bul.push({x,z:PL()+.35,vx:(cols>1?(i/(cols-1)-.5)*.9:0)+k*.35+rnd(-.05,.05),dmg,pierce:R.buff.pierce,life:.58});}
+    for(let k=-R.buff.spread;k<=R.buff.spread;k++)bul.push({x,z:PL()+.35,vx:(cols>1?(i/(cols-1)-.5)*.45:0)+k*.22+rnd(-.03,.03),dmg,pierce:R.buff.pierce,life:1.3});}
   R.muzzle=.06;
   return inter;
 }
 function stepBullets(dt){
   const gates=R.ents.filter(e=>e.t==='gate'&&!e.dead),crates=R.ents.filter(e=>e.t==='crate'&&!e.dead),fs=foes();
   for(const b of bul){
-    const z0=b.z;b.z+=24*dt;b.x+=b.vx*dt;b.life-=dt;if(b.life<=0||Math.abs(b.x)>1.3){b.done=true;continue;}
-    for(const g of gates){if(g.z>z0&&g.z<=b.z+.1){const o=b.x<0?g.L:g.R;if(o.op!=='×'){o.v+=.0025*(4+G.stage*2)*(1+.1*G.upT);o.hit=.1;}if(Math.random()<.3)burst(b.x,g.z,.5,1,['#ffffff','#9fd4ff'],.8,.25,.025,2);break;}}
+    const z0=b.z;b.z+=32*dt;b.x+=b.vx*dt;b.life-=dt;if(b.life<=0||Math.abs(b.x)>1.3){b.done=true;continue;}
+    for(const g of gates){if(g.z>z0&&g.z<=b.z+.1){const o=b.x<0?g.L:g.R,side=b.x<0?'L':'R';
+      if(o.op!=='×'){const before=Math.floor(o.v),bb=(4+G.stage*2)*(1+.1*G.upT),cap=Math.round(bb*2.2);o.hit=.12;if((o.cd||0)<=0&&o.v<cap){o.v=Math.min(cap,o.v+Math.max(1,Math.round(bb*.08)));o.cd=.28;if(o.v>=cap)o.max=1;}const after=Math.floor(o.v);
+        if(after>before){o.bump=1;(g.fl||(g.fl=[])).push({side,t:.7,txt:'+'+(after-before),dx:rnd(-.15,.15)});if(g.fl.length>8)g.fl.shift();
+          if(before<0&&after>=0){pop('역전!','#9fd4ff',side==='L'?-.5:.5,g.z);burst(side==='L'?-.5:.5,g.z,.5,24,['#9fd4ff','#ffffff','#f0b429'],2,.7,.04,3);}}}
+      burst(b.x,g.z,.45,1,['#ffffff','#9fd4ff','#fff6a0'],1,.25,.025,2);}}
     if(b.done)continue;
     for(const c of crates){if(Math.abs(c.z-b.z)<.35&&Math.abs(c.x-b.x)<.24){c.hp-=b.dmg;c.hit=.08;b.done=true;if(c.hp<=0)openCrate(c);break;}}
     if(b.done)continue;
@@ -406,6 +413,7 @@ function update(dt){
         R.n=o.op==='×'?R.n*o.v:R.n+Math.floor(o.v);R.n=Math.max(0,R.n);const gd=R.n>=before;
         pop(opTxt(o),gd?'#9fd4ff':'#ff8a80',R.x,e.z+.5);burst(R.x,e.z,.4,30,gd?['#9fd4ff','#ffffff','#f0b429']:['#ff8a80','#ffffff','#7e1a18'],2,.8,.035);R.flash=.5;R.flashC=gd?'140,200,255':'255,80,70';}}
     else if(e.t==='crate'){e.hit=Math.max(0,e.hit-dt);if(e.z<pl-1)e.dead=true;}
+    if(e.t==='gate'){for(const o of[e.L,e.R]){o.cd=(o.cd||0)-dt;o.bump=Math.max(0,(o.bump||0)-dt*5);o.hit=Math.max(0,(o.hit||0)-dt);}if(e.fl){for(const f of e.fl)f.t-=dt;e.fl=e.fl.filter(f=>f.t>0);}}
   }
   R.ents=R.ents.filter(e=>!e.dead||(e.t==='gate'&&e.z>R.z-1));
   R.dust+=dt;if(R.dust>.08){R.dust=0;burst(R.x+rnd(-cr,cr),pl-cr*.6,0,1,['rgba(200,180,140,.7)','rgba(230,215,180,.7)'],.4,.5,.05,1);}
@@ -620,9 +628,16 @@ function drawGate(e,time){
     ctx.fillStyle=g;ctx.fillRect(a.x,y-hgt*.92,b.x-a.x,hgt*.92);
     ctx.save();ctx.beginPath();ctx.rect(a.x,y-hgt*.92,b.x-a.x,hgt*.92);ctx.clip();
     const sh=((time*.6+e.z*.1)%1.6-.3)*(b.x-a.x);ctx.fillStyle='rgba(255,255,255,.22)';ctx.beginPath();ctx.moveTo(a.x+sh,y-hgt);ctx.lineTo(a.x+sh+hgt*.25,y-hgt);ctx.lineTo(a.x+sh-hgt*.25,y);ctx.lineTo(a.x+sh-hgt*.5,y);ctx.fill();ctx.restore();
-    const fs=Math.round(hgt*.4);ctx.font=`${fs}px Jua, sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.lineWidth=Math.max(2,fs*.12);ctx.strokeStyle=gd?'#123a80':'#6e1010';ctx.strokeText(opTxt(o),(a.x+b.x)/2,y-hgt*.5);ctx.fillStyle='#fff';ctx.fillText(opTxt(o),(a.x+b.x)/2,y-hgt*.5);
+    if(o.hit>0&&!e.dead){ctx.fillStyle=`rgba(255,255,255,${Math.min(.45,o.hit*3)})`;ctx.fillRect(a.x,y-hgt*.92,b.x-a.x,hgt*.92);}
+    const txt=opTxt(o),pw2=(b.x-a.x)*.86;let fs=Math.round(hgt*.4*(1+.45*(o.bump||0)));ctx.font=`${fs}px Jua, sans-serif`;
+    const mw=ctx.measureText(txt).width;if(mw>pw2){fs=Math.floor(fs*pw2/mw);ctx.font=`${fs}px Jua, sans-serif`;}
+    ctx.textAlign='center';ctx.textBaseline='middle';const cx2=(a.x+b.x)/2;
+    ctx.lineWidth=Math.max(2,fs*.12);ctx.strokeStyle=gd?'#123a80':'#6e1010';ctx.strokeText(txt,cx2,y-hgt*.48);ctx.fillStyle=o.max?'#ffe28a':'#fff';ctx.fillText(txt,cx2,y-hgt*.48);
+    if(o.max&&!e.dead){const ms=Math.max(10,Math.round(hgt*.17));ctx.font=`${ms}px Jua, sans-serif`;const w2=ctx.measureText('MAX').width+ms;
+      ctx.fillStyle='#f0b429';ctx.beginPath();ctx.roundRect(cx2-w2/2,y-hgt*.9,w2,ms*1.3,ms*.65);ctx.fill();ctx.fillStyle='#2b2116';ctx.fillText('MAX',cx2,y-hgt*.9+ms*.68);}
     ctx.globalAlpha=1;
+    if(e.fl&&!e.dead)for(const f of e.fl)if(f.side===side){const fz=Math.round(hgt*.26);ctx.font=`${fz}px Jua, sans-serif`;ctx.globalAlpha=Math.min(1,f.t*2.5);
+      const fx2=(a.x+b.x)/2+f.dx*(b.x-a.x),fy=y-hgt*.95-(.7-f.t)*hgt*.9;ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.5)';ctx.strokeText(f.txt,fx2,fy);ctx.fillStyle='#ffe28a';ctx.fillText(f.txt,fx2,fy);ctx.globalAlpha=1;}
   }
   // 상단 들보
   const l=proj(-1,e.z),r=proj(1,e.z);
@@ -821,7 +836,11 @@ function draw(time){
   ctx.fillStyle='#c9302c';ctx.beginPath();ctx.arc(bx+bw+8,byy+5,7,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font='10px Jua, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('B',bx+bw+8,byy+6);
 }
 
-function loop(ts){const t=ts/1000,dt=Math.min(.05,t-last||0);last=t;update(dt);draw(t);skillUi();requestAnimationFrame(loop);}
+function loop(ts){const t=ts/1000,dt=Math.min(.05,t-last||0);last=t;const sp=G.speed||1;for(let i=0;i<sp;i++)update(dt);draw(t);skillUi();requestAnimationFrame(loop);}
+function spdUi(){const b=$('spdB'),sp=G.speed||1;b.textContent=sp+'배속';b.className='spd'+(sp>1?' x'+sp:'');}
+$('spdB').addEventListener('pointerdown',e=>e.stopPropagation());
+$('spdB').addEventListener('click',()=>{G.speed=(G.speed||1)%3+1;save();spdUi();});
+spdUi();
 
 // ---------- 스킬 버튼 ----------
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
