@@ -231,7 +231,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
         <button class="tile t-rank" id="rankB2">🏆 랭킹</button>
         <button class="tile t-att" id="attB2">출석 체크</button>
       </div>
-      <p style="font-size:13px;font-family:system-ui,sans-serif;color:#fff3cf;opacity:.8">탑로드 좀비 디펜스 · v31</p>
+      <p style="font-size:13px;font-family:system-ui,sans-serif;color:#fff3cf;opacity:.8">탑로드 좀비 디펜스 · v32</p>
     </div>
     <div class="ov" id="slots" hidden>
       <h2>저장 슬롯</h2>
@@ -470,6 +470,8 @@ function loadG(i){let g=DEFG();const st=readSlot(i);if(st)g={...g,...st};
     let d='easy';for(const k of DK)if(k==='easy'||g.prog[DK[DK.indexOf(k)-1]]>=10)d=k;g.sel={d,s:Math.max(1,g.prog[d]+1)};}
   for(const d of DK)g.prog[d]=g.prog[d]||0;
   if(!g.eco31){g.eco31=1;if(st){g.upA=Math.round((g.upA||0)*Math.log(1.1)/Math.log(1.04));g.upS=Math.round((g.upS||0)*5/3);g.upR=Math.min(60,Math.round((g.upR||0)*2.4));g.upD=Math.min(50,(g.upD||0)*3);g.upT=Math.min(30,(g.upT||0)*2);g.upG=(g.upG||0)*2;}}
+  if(!g.eco32){g.eco32=1;if(st){const inv=(val,a,b)=>Math.round(Math.log(Math.max(1e-6,1-val/a))/Math.log(b));
+    if(g.upR)g.upR=Math.min(300,inv(.025*Math.min(60,g.upR),1.8,.99));if(g.upD)g.upD=Math.min(300,inv(Math.min(.5,.01*g.upD),.6,.985));if(g.upT)g.upT=Math.min(200,inv(Math.min(.3,.01*g.upT),.5,.98));}}
   fixSel(g);return g;}
 function canPlay(g,d,st){const i=DK.indexOf(d);if(i<0||st<1||st>g.prog[d]+1)return false;return i===0||g.prog[DK[i-1]]>=Math.ceil(st/10)*10;}
 function dOpen(g,d){return canPlay(g,d,1);}
@@ -479,15 +481,16 @@ const startN=()=>10+G.upS*3;
 const UPS=[
   {k:'upS',name:'시작 병력',base:55,g:1.11,show:()=>`${startN()}명`,desc:'출전 병사 +3명씩'},
   {k:'upA',name:'총 공격력',base:45,g:1.075,show:()=>`×${ourA().toFixed(2)}`,desc:'+4%씩 곱연산 · 적 체력을 따라잡아요'},
-  {k:'upR',name:'연사 속도',base:60,g:1.095,show:()=>`×${fireMul().toFixed(2)}`,desc:'+2.5%씩 (최대 ×2.5)',max:60},
-  {k:'upD',name:'방어',base:60,g:1.09,show:()=>`${Math.round(armorDef()*100)}%`,desc:'받는 피해 −1%씩 (최대 50%) · 2레벨마다 목숨 +1',max:50},
-  {k:'upT',name:'관문 축복',base:120,g:1.13,show:()=>`+${G.upT}%`,desc:'+관문 숫자 +1%씩 · 쏴서 올릴 한도 소폭 증가',max:30},
+  {k:'upR',name:'연사 속도',base:60,g:1.055,show:()=>`×${fireMul().toFixed(2)}`,desc:'레벨마다 조금씩 · 높을수록 오르는 폭 감소 (최대 300)',max:300},
+  {k:'upD',name:'방어',base:60,g:1.055,show:()=>`${(armorDef()*100).toFixed(1)}%`,desc:'받는 피해 감소 (높을수록 감소폭 줄어듦) · 5레벨마다 목숨 +1 (최대 300)',max:300},
+  {k:'upT',name:'관문 축복',base:120,g:1.07,show:()=>`+${(gateB()*100).toFixed(1)}%`,desc:'+관문 숫자 증가 (높을수록 증가폭 감소, 최대 200)',max:200},
   {k:'upG',name:'금화 보너스',base:150,g:1.16,show:()=>`+${G.upG*2}%`,desc:'모든 보상 +2%씩'}
 ];
 const upCost=u=>Math.round(u.base*Math.pow(u.g,G[u.k]||0));
 const ourA=()=>Math.pow(1.04,G.upA);
-const fireMul=()=>1+.025*Math.min(60,G.upR);
-const armorDef=()=>Math.min(.5,.01*G.upD);
+const fireMul=()=>1+1.8*(1-Math.pow(.99,Math.min(300,G.upR||0)));
+const gateB=()=>.5*(1-Math.pow(.98,Math.min(200,G.upT||0)));
+const armorDef=()=>.6*(1-Math.pow(.985,Math.min(300,G.upD||0)));
 const STR=st=>Math.pow(1.11,st-1);
 const THEMES=[
   {name:'푸른 초원',sky:['#4f9be8','#a9d6ff','#ffe9c4'],sun:'#fff6d8',r1:'#9fb7d6',r2:'#7f9fbf',cas:'#6d86a3',hill:'#5f9a55',g1:'#5ea544',g2:'#67b04b',fog:'255,240,215',cloud:'rgba(255,255,255,.9)',shade:''},
@@ -601,7 +604,7 @@ function auMode(m){if(AU.mode!==m){AU.mode=m;}}
 
 function gRes(o,n){if(o.op==='c')return gRes(o.b,gRes(o.a,n));return Math.max(0,o.op==='×'?Math.floor(n*o.v):o.op==='÷'?Math.ceil(n/o.v):n+Math.floor(o.v));}
 function makeGate(){
-  const n=Math.max(4,Math.ceil(R.n)),bn=1+.01*G.upT+(R.gB||0);let A,B;
+  const n=Math.max(4,Math.ceil(R.n)),bn=1+gateB()+(R.gB||0);let A,B;
   const near=(r,lo,hi)=>{const d=rnd(lo,hi)*(Math.random()<.5?-1:1);return r*(1+d);};
   const r2=v=>Math.round(v*20)/20;
   const goodSide=n<25||Math.random()>=D().neg;
@@ -621,7 +624,7 @@ function makeGate(){
   return Math.random()<.5?[A,B]:[B,A];
 }
 function shootGate(o,g,side){const T=o.op==='c'?(o.b.op==='+'?o.b:o.a):o;o.hit=.12;o.hc=(o.hc||0)+1;if((o.cd||0)>0)return;
-  const capP=.12*(1+.015*G.upT);let ch=null;
+  const capP=.12*(1+gateB());let ch=null;
   if(T.op==='+'){const v0=T.v0??T.v,cap=Math.round(v0+Math.max(2,Math.abs(v0)*capP));if(T.v<cap){const b=Math.floor(T.v);T.v=Math.min(cap,b+1);o.cd=.11;ch='+1';if(T.v>=cap)o.max=1;
       if(b<0&&T.v>=0){pop('역전!','#9fd4ff',side==='L'?-.5:.5,g.z);}}else o.max=1;}
   else if(T.op==='×'){const cap=+(T.v0+.15).toFixed(2);if(T.v<cap&&o.hc%7===0){T.v=+(T.v+.05).toFixed(2);ch='×+0.05';o.cd=.2;if(T.v>=cap)o.max=1;}}
@@ -633,7 +636,7 @@ function newRun(){
   R={fx:f,sn:{},vo:{},slow:0,rally:0,rallyV:0,rateH,goldH,heal:3,z:0,x:0,tx:0,n:startN()+extra,t:0,T,state:'run',ents:[],spawnT:1.5,gateT:.5,crateT:5,mid:0,finalUp:false,fireT:0,muzzle:0,
      shake:0,flash:0,flashC:'255,255,255',dust:0,def:Math.min(.75,def),atk,slamDef:Math.min(.8,slamDef),A:ourA(),
      cds:{},snipe:.5,volley:1,kai:null,bonus:0,kills:0,buff:{rate:1,dmg:1,spread:0,pierce:0},fl:{x:[],s:[]},prevN:0,win:false,len:Infinity};
-  R.livesMax=R.lives=(({easy:50,normal:45,hard:40,hell:35,inf:40})[G.diff]||30)+Math.floor((G.upD||0)/2);setTimeout(livesUi,0);
+  R.livesMax=R.lives=(({easy:50,normal:45,hard:40,hell:35,inf:40})[G.diff]||30)+Math.floor((G.upD||0)/5);setTimeout(livesUi,0);
   R.prevN=Math.ceil(R.n);R.splat=[];R.hf={};R.hb=[];R.bp=[];R.cbWait=0;R.bk=0;R.gates=0;R.crates=0;R.tmp={rage:0,shield:0,freeze:0};R.itemT=2;R.combo=0;R.comboT=0;R.comboPop=0;R.feverAt=300;
   for(const id of G.team)if(HB[id].act)R.cds[id]=HB[id].cd*.4;
   pops=[];parts=[];fx=[];guys=[];bul=[];decals=[];buildSkills();
@@ -722,7 +725,7 @@ function kill(e){
     if(decals.length<220)decals.push({x:e.x+rnd(-.05,.05),z:e.z,r:rnd(.07,.13)*(e.k==='brute'?2:1),t:5,col:e.k==='skel'?'rgba(225,220,205,':'rgba(105,6,6,'});}
 }
 // ---------- 영웅 스킬 ----------
-const unit=()=>Math.max(8,R.n)*1.6*R.A*(1+R.atk)*R.buff.dmg;
+const unit=()=>(40+Math.min(R.n,120)*.5)*1.6*R.A*(1+R.atk)*R.buff.dmg*fireMul();
 function heroPos(id){const i=G.team.indexOf(id),cr=crowdR(R.n),w=Math.max(.13,cr*.75);return [R.x+(i===0?-w:i===1?w:0),PL()-cr*.75-(i===2?.55:.35)];}
 function cast(id){
   if(!R||R.state!=='run')return;
@@ -745,11 +748,12 @@ function cast(id){
   SFX.skill();R.cds[id]=h.cd;pop(h.skill+'!',h.acc,R.x,hz+1.4);R.flash=.3;if(T!=='chain'&&T!=='freeze')R.flashC='255,240,190';
 }
 function heroes(dt){
-  for(const id of G.team){if(!HB[id])continue;R.hf[id]=(R.hf[id]??Math.random()*.3)-dt;if(R.hf[id]<=0){R.hf[id]=.35;const cw=crowdR(R.n)+.15,tg=ahead(26).filter(e=>e.t==='boss'||Math.abs(e.x-R.x)<cw).sort((a,b)=>a.z-b.z)[0];
-    if(tg){const[hx,hz]=heroPos(id);R.hb.push({x:hx,z:hz+.3,tg,tx:tg.t==='boss'?0:tg.x,tz:tg.z,dmg:unit()*.045*hv(id),col:HB[id].acc,life:1.5});SFX.hero();}}}
-  for(const b of R.hb){if(b.tg&&!b.tg.dead){b.tx=b.tg.t==='boss'?0:b.tg.x;b.tz=b.tg.z;}const dx=b.tx-b.x,dz=b.tz-b.z,d=Math.hypot(dx,dz),v=30*dt;b.life-=dt;
-    if(d<=v+.05){b.done=true;for(const e of foes()){if(e.dead)continue;const B=e.t==='boss';if(Math.abs(e.z-b.tz)<(B?.7:.45)&&Math.abs((B?0:e.x)-b.tx)<(B?.8:.32))hurt(e,b.dmg*(e===b.tg?1:.5),B);}
-      burst(b.tx,b.tz,.45,10,[b.col,'#ffffff','#ffe28a'],2,.45,.045,3);fx.push({k:'ring',x:b.tx,z:b.tz,t:.3,max:.3,col:'255,230,150'});}
+  for(const id of G.team){if(!HB[id])continue;R.hf[id]=(R.hf[id]??Math.random()*.3)-dt;if(R.hf[id]<=0){R.hf[id]=.35;const cw=crowdR(R.n)+.15,tg=ahead(26).filter(e=>e.t==='boss'||Math.abs(e.x-R.x)<cw).sort((a,b)=>a.z-b.z).slice(0,12).sort((a,b)=>b.hp-a.hp)[0];
+    if(tg){const[hx,hz]=heroPos(id);R.hb.push({x:hx,z:hz+.3,tg,tx:tg.t==='boss'?0:tg.x,tz:tg.z,dmg:unit()*.12*hv(id),col:HB[id].acc,life:1.5});SFX.hero();}}}
+  for(const b of R.hb){if(b.tg&&b.tg.dead){let best=null,bd=1e9;for(const e of R.ents){if(e.dead||(e.t!=='z'&&e.t!=='boss'))continue;const dd=Math.hypot((e.t==='boss'?0:e.x)-b.x,e.z-b.z);if(dd<bd&&e.z>b.z-.5){bd=dd;best=e;}}b.tg=best;}
+    if(b.tg&&!b.tg.dead){b.tx=b.tg.t==='boss'?0:b.tg.x;b.tz=b.tg.z;}const dx=b.tx-b.x,dz=b.tz-b.z,d=Math.hypot(dx,dz),v=42*dt;b.life-=dt;
+    if(d<=v+.05){b.done=true;let nh=0;for(const e of foes()){if(e.dead)continue;const B=e.t==='boss';if(e===b.tg||(nh<10&&Math.abs(e.z-b.tz)<(B?.7:.8)&&Math.abs((B?0:e.x)-b.tx)<(B?.8:.42))){nh++;hurt(e,b.dmg*(e===b.tg?1:.7),B);}}
+      burst(b.tx,b.tz,.45,14,[b.col,'#ffffff','#ffe28a'],2.4,.5,.05,3);fx.push({k:'ring',x:b.tx,z:b.tz,t:.35,max:.35,col:'255,230,150'});}
     else{b.x+=dx/d*v;b.z+=dz/d*v;}if(b.life<=0)b.done=true;}
   R.hb=R.hb.filter(b=>!b.done);
   R.slow=Math.max(0,R.slow-dt);R.rally=Math.max(0,R.rally-dt);
@@ -768,7 +772,7 @@ function heroes(dt){
 // ---------- 사격 ----------
 function fire(){
   const n=Math.ceil(R.n),cr=crowdR(R.n),sp=Math.min(R.buff.spread,4),cols=Math.min(n,Math.max(3,Math.floor(26/(1+sp*2))),8),inter=Math.max(.06,.16/(fireMul()*R.buff.rate*R.rateH*(R.rally>0?1+R.rallyV:1)*(R.tmp.rage>0?1.5:1)));
-  const total=(n<=250?n:250*Math.pow(n/250,.72))*1.36*R.A*(1+R.atk)*R.buff.dmg*(R.tmp.rage>0?2:1)*inter,shots=cols*(1+sp*2),dmg=total/shots;R.gdps=total/inter/(R.buff.dmg||1)/(R.tmp.rage>0?2:1);
+  const total=(n<=80?n:80*Math.pow(n/80,.6))*1.36*R.A*(1+R.atk)*R.buff.dmg*(R.tmp.rage>0?2:1)*inter*fireMul()*R.rateH,shots=cols*(1+sp*2),dmg=total/shots;R.gdps=total/inter/(R.buff.dmg||1)/(R.tmp.rage>0?2:1);
   const W2=cr*1.45+.06;
   for(let i=0;i<cols;i++){const x=R.x+(cols>1?(i/(cols-1)-.5)*W2:0);
     for(let k=-sp;k<=sp;k++){const bx=Math.max(-1.1,Math.min(1.1,x+k*.035));bul.push({x:bx,z:PL()+.35,vx:k*.006+rnd(-.004,.004),dmg,pierce:R.buff.pierce,life:1.3});}}
@@ -1826,12 +1830,12 @@ function hudUp(){applyAllSk();$('cur3').innerHTML=$('cur').innerHTML=`<span>💎
 function statTxt(t,v){const P=x=>Math.round(x*100)+'%',f1=x=>x.toFixed(1);switch(t){
   case 'def':return `받는 피해 −${P(.05*v)}`;case 'atk':return `총알 피해 +${P(.08*v)}`;case 'rate':return `연사 속도 +${P(.06*v)}`;case 'gold':return `보상 금화 +${P(.06*v)}`;
   case 'heal':return `3초마다 병사 ${f1(1*v)}% 회복`;case 'start':return `시작 병력 +${Math.round(2*v)}명`;case 'block':return `부딪힌 좀비 ${P(Math.min(.6,.05*v))} 튕겨냄`;
-  case 'slam':return `보스 강타 피해 −${P(Math.min(.8,.1*v))}`;case 'crate':return `보물상자 +${P(.08*v)} 자주`;case 'snipe':return `0.7초마다 저격 · 병사 화력의 ${P(.09*v)}`;
-  case 'volley':return `2초마다 화살비 · 병사 화력의 ${P(.06*v)}`;case 'nova':return `회오리 · 병사 화력의 ${P(.585*v)}`;case 'push':return `밀어내기 ${f1(1+.7*v)}칸 · 피해 ${P(.286*v)}`;
-  case 'barrage':return `전체 포격 · 병사 화력의 ${P(.416*v)}`;case 'chain':return `번개 ${Math.round(4+3*v)}마리 관통 · ${P(.455*v)}`;case 'combo':return `${Math.round(3+v)}연속 공격 · 1타 ${P(.169*v)}`;
+  case 'slam':return `보스 강타 피해 −${P(Math.min(.8,.1*v))}`;case 'crate':return `보물상자 +${P(.08*v)} 자주`;case 'snipe':return `0.7초마다 저격 · 영웅 화력의 ${P(.09*v)}`;
+  case 'volley':return `2초마다 화살비 · 영웅 화력의 ${P(.06*v)}`;case 'nova':return `회오리 · 영웅 화력의 ${P(.585*v)}`;case 'push':return `밀어내기 ${f1(1+.7*v)}칸 · 피해 ${P(.286*v)}`;
+  case 'barrage':return `전체 포격 · 영웅 화력의 ${P(.416*v)}`;case 'chain':return `번개 ${Math.round(4+3*v)}마리 관통 · ${P(.455*v)}`;case 'combo':return `${Math.round(3+v)}연속 공격 · 1타 ${P(.169*v)}`;
   case 'freeze':return `${f1(1+.6*v)}초간 좀비 감속`;case 'rally':return `5초간 연사 +${P(.15*v)}`;}return '';}
 function heroStat(h){const l=lv(h.id),v=h.g*pwL(l),vn=h.g*pwL(l+1),ms=(l+1)%10===0;
-  return `<span class="hst">위력 <b>${v.toFixed(2)}</b> → <span class="up">${vn.toFixed(2)}</span> (+${((vn/v-1)*100).toFixed(1)}%${ms?' · 10레벨 보너스!':''})<br>기본 공격: 병사 화력의 ${Math.round(4.5*v)}% (0.35초마다)<br>스킬: ${statTxt(h.type,v)} → <span class="up">${statTxt(h.type,vn).replace(/^[^0-9+−-]*/,'')}</span></span>`;}
+  return `<span class="hst">위력 <b>${v.toFixed(2)}</b> → <span class="up">${vn.toFixed(2)}</span> (+${((vn/v-1)*100).toFixed(1)}%${ms?' · 10레벨 보너스!':''})<br>기본 공격: 병사 약 ${Math.round(16*v)}~${Math.round(40*v)}명분 화력 (병력 무관 · 단단한 적 우선 · 폭발 범위 공격)<br>스킬: ${statTxt(h.type,v)} → <span class="up">${statTxt(h.type,vn).replace(/^[^0-9+−-]*/,'')}</span></span>`;}
 let HF='보유';
 function skUi(h){const L=skList(h.id),n=Math.min(SKMAX,Math.floor(lv(h.id)/10)),cur=Math.min((G.hsk&&G.hsk[h.id])||0,n);
   let o='<div class="skr">';for(let i=0;i<=n;i++)o+=`<button class="skc${i===cur?' on':''}" data-sk="${h.id}:${i}">${i?`Lv${L[i].lv} `:'기본 '}${esc(L[i].name)}<i>${TYPES[L[i].type].act?'액티브':'패시브'}</i></button>`;
