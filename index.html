@@ -75,6 +75,26 @@ button[disabled]{opacity:.45;cursor:default}
 .b2{display:flex;flex-direction:column;gap:4px}.x10{background:#e2473a;color:#fff}
 .slotb{min-height:36px;font-size:15px;padding:4px 14px;background:rgba(255,248,230,.15);border:2px solid #fff3cf}
 .danger{background:#8e1c1c}
+.tabov{padding-bottom:86px}
+.mrow{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;width:100%;max-width:340px}.mrow .tile{min-height:52px}
+.bnav{position:absolute;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(6,1fr);background:linear-gradient(180deg,#24324a,#141c2c);border-top:2px solid #f0b429;padding:4px 2px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -4px 14px rgba(0,0,0,.4)}
+.bnav[hidden]{display:none}
+.bnav button{position:relative;min-height:54px;background:none;box-shadow:none;border:0;border-radius:12px;padding:2px 0;font-size:12px;color:#b8c4d8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.1}
+.bnav button i{font-style:normal;font-size:21px;filter:grayscale(.5)}
+.bnav button.on{color:#ffe28a;background:rgba(240,180,41,.16)}.bnav button.on i{filter:none;transform:scale(1.12)}
+.bnav button em,.qtabs em{position:absolute;top:3px;right:12%;min-width:17px;height:17px;border-radius:9px;background:#e2473a;color:#fff;font-style:normal;font-size:11px;line-height:17px;padding:0 4px;font-family:system-ui,sans-serif}
+.qtabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;max-width:340px;background:rgba(0,0,0,.3);padding:4px;border-radius:14px}
+.qtabs button{position:relative;min-height:42px;font-size:16px;background:transparent;box-shadow:none;color:#d8d0c0}.qtabs button.on{background:#f0b429;color:#2b2116;box-shadow:0 3px 0 #a8760f}
+.qtabs em{top:-4px;right:6px}.qdesc{font-size:13px!important;font-family:system-ui,sans-serif;margin:0 0 6px!important;color:#fff3cf}
+.qsec{width:100%;max-width:340px;display:grid}.qsec[hidden]{display:none}
+.ov.pullov{z-index:40;background:radial-gradient(circle at 50% 40%,rgba(80,40,140,.92),rgba(10,10,30,.96))}
+.pgrid{display:grid;grid-template-columns:repeat(var(--pc,3),minmax(0,1fr));gap:8px;width:100%;max-width:350px}
+.pc{position:relative;background:linear-gradient(180deg,#fff8e6,#efdcb0);color:#2b2116;border-radius:14px;padding:8px 4px 6px;display:grid;justify-items:center;gap:3px;font-size:13px;line-height:1.15;opacity:0;transform:scale(.4) rotateY(90deg);animation:pcIn .45s cubic-bezier(.2,1.4,.5,1) forwards}
+.pc .pt{width:58px;height:58px}.pc.big .pt{width:110px;height:110px}.pc.big{font-size:18px;padding:14px 10px}
+.pc.gS{background:linear-gradient(180deg,#fff2b0,#f0b429);box-shadow:0 0 18px 4px rgba(255,200,60,.85)}.pc.gA{background:linear-gradient(180deg,#f1e2ff,#c49af0);box-shadow:0 0 14px 3px rgba(170,110,255,.75)}.pc.gB{background:linear-gradient(180deg,#e2f0ff,#9cc8ff);box-shadow:0 0 10px 2px rgba(90,150,255,.6)}
+.pc .nw{position:absolute;top:-6px;right:-4px;background:#e2473a;color:#fff;border-radius:8px;font-size:11px;padding:1px 6px;font-family:system-ui,sans-serif}
+.pc small{color:#6d5d45;font-size:11px;font-family:system-ui,sans-serif}
+@keyframes pcIn{to{opacity:1;transform:none}}
 .lives{position:absolute;top:50px;left:50%;transform:translateX(-50%);background:rgba(20,30,50,.8);border:2px solid #fff3cf;border-radius:999px;padding:3px 14px;font-size:18px;color:#ff8a9a;pointer-events:none}
 .lives[hidden]{display:none}.lives.low{background:rgba(140,20,20,.9);color:#fff;animation:pulse .5s infinite alternate}.lives.hit{animation:lhit .35s}
 @keyframes lhit{0%{transform:translateX(-50%) scale(1.35)}100%{transform:translateX(-50%) scale(1)}}
@@ -154,36 +174,54 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
     </div>
     <button class="spd" id="spdB" aria-label="게임 속도">1배속</button>
     <button class="pauseB" id="pauseB" aria-label="일시정지" hidden>II</button>
+    <nav class="bnav" id="bnav" hidden>
+      <button data-tab="menu"><i>⚔️</i>전투</button>
+      <button data-tab="upg"><i>⬆️</i>강화</button>
+      <button data-tab="heroes" id="openH"><i>🦸</i>영웅</button>
+      <button data-tab="quest" id="questB"><i>📜</i>퀘스트</button>
+      <button data-tab="shop" id="shopB"><i>🛒</i>상점</button>
+      <button data-tab="more"><i>☰</i>더보기</button>
+    </nav>
     <div class="lives" id="lives" hidden>❤ 30/30</div>
     <div class="skills" id="skills"></div>
-    <div class="ov" id="menu">
+    <div class="ov tabov" id="menu">
       <div class="mhead"><h1>탑로드</h1><p class="sub">좀비 디펜스</p></div>
       <button class="slotb" id="slotB">저장 1</button>
       <div class="cur" id="cur"></div>
       <div class="card stagecard"><div class="diff" id="diff"></div><div class="chsel"><button id="chP">◀</button><b id="chT">챕터 1</b><button id="chN">▶</button></div><div class="sgrid" id="sgrid"></div><p id="mstage" class="mst">스테이지 1</p><button class="go" id="start">출전!</button><small id="dinfo" class="dinfo"></small></div>
-      <div class="tiles">
+      <div class="mrow">
+        <button class="tile t-inf" id="infB">♾️ 무한 모드</button>
         <button class="tile t-att" id="attB">출석</button>
-        <button class="tile t-quest" id="questB">퀘스트</button>
-        <button class="tile t-hero" id="openH">영웅 · 소환</button>
-        <button class="tile t-inf" id="infB">무한 모드</button>
-        <button class="tile t-shop" id="shopB">상점</button>
-        <button class="tile t-rank" id="rankB">랭킹</button>
-        <button class="tile t-share" id="shareB">친구 초대</button>
-        <button class="tile t-inst" id="instB">앱 설치</button>
-        <button class="tile t-set" id="setB">설정 · 쿠폰</button>
+        <button class="tile t-rank" id="rankB">🏆 랭킹</button>
       </div>
       <div class="card">
         <h3>출전 영웅</h3>
         <div class="team" id="team"></div>
       </div>
+    </div>
+    <div class="ov tabov" id="upg" hidden>
+      <h2>강화</h2>
+      <div class="cur" id="cur3"></div>
       <div class="card">
         <h3>전력 비교</h3>
         <div class="power" id="power"></div>
       </div>
       <div class="card">
-        <h3>강화 <small style="display:inline;color:#6d5d45;font-size:13px">끝없이 올릴 수 있어요</small></h3>
+        <h3>능력치 강화 <small style="display:inline;color:#6d5d45;font-size:13px">끝없이 올릴 수 있어요</small></h3>
         <div id="ups" style="display:grid;gap:8px"></div>
       </div>
+    </div>
+    <div class="ov tabov" id="more" hidden>
+      <h2>더보기</h2>
+      <div class="tiles">
+        <button class="tile t-share" id="shareB">친구 초대</button>
+        <button class="tile t-inst" id="instB">앱 설치</button>
+        <button class="tile t-set" id="setB">설정 · 쿠폰</button>
+        <button class="tile t-hero" id="slotB2">저장 슬롯</button>
+        <button class="tile t-rank" id="rankB2">🏆 랭킹</button>
+        <button class="tile t-att" id="attB2">출석 체크</button>
+      </div>
+      <p style="font-size:13px;font-family:system-ui,sans-serif;color:#fff3cf;opacity:.8">탑로드 좀비 디펜스 · v25</p>
     </div>
     <div class="ov" id="slots" hidden>
       <h2>저장 슬롯</h2>
@@ -200,13 +238,11 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
       <p class="note" id="attRes"></p>
       <button id="attClose">닫기</button>
     </div>
-    <div class="ov" id="quest" hidden>
+    <div class="ov tabov" id="quest" hidden>
       <h2>퀘스트</h2>
-      <h3 class="qh">오늘의 일일 퀘스트</h3>
-      <div class="list" id="dqlist"></div>
-      <h3 class="qh">업적 퀘스트</h3>
-      <p style="font-size:13px;font-family:system-ui,sans-serif;margin:0">목표를 달성하면 금화를 받아요. 받으면 다음 단계 목표가 열려요.</p>
-      <div class="list" id="qlist"></div>
+      <div class="qtabs" id="qtabs"><button data-qt="d" class="on">일일 퀘스트<em id="qdN"></em></button><button data-qt="a">업적<em id="qaN"></em></button></div>
+      <div id="qd" class="qsec"><p class="qdesc">매일 자정 초기화 · 5개 모두 끝내면 특수 소환권!</p><div class="list" id="dqlist"></div></div>
+      <div id="qa" class="qsec" hidden><p class="qdesc">달성하면 금화 · 받으면 다음 단계가 열려요</p><div class="list" id="qlist"></div></div>
       <button id="questClose">돌아가기</button>
     </div>
     <div class="ov" id="welcome" hidden>
@@ -238,7 +274,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
       <div class="row"><button id="testS">소리 테스트</button><button class="danger" id="resetB">이 저장 초기화</button></div>
       <button id="setClose">돌아가기</button>
     </div>
-    <div class="ov" id="shop" hidden>
+    <div class="ov tabov" id="shop" hidden>
       <h2>상점</h2>
       <div class="cur" id="cur2"></div>
       <div class="list" id="slistS"></div>
@@ -263,12 +299,17 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
       <small style="font-family:system-ui,sans-serif;font-size:12px;color:#fff3cf;max-width:340px">무한 모드 최고 층 기록이에요. 이 기기에 저장된 기록(저장 슬롯 전체)이 표시되고, [기록 자랑하기]로 친구에게 내 기록을 보낼 수 있어요.</small>
       <div class="row"><button id="rankShare">기록 자랑하기</button><button id="rankClose">돌아가기</button></div>
     </div>
+    <div class="ov pullov" id="pullOv" hidden>
+      <h2 id="pullT">소환 결과</h2>
+      <div class="pgrid" id="pgrid"></div>
+      <button class="go" id="pullOk">확인</button>
+    </div>
     <div class="ov" id="cf" hidden>
       <h2 id="cfT">확인</h2>
       <p id="cfP"></p>
       <div class="row"><button class="danger" id="cfY">확인</button><button id="cfN">취소</button></div>
     </div>
-    <div class="ov" id="heroes" hidden>
+    <div class="ov tabov" id="heroes" hidden>
       <h2>영웅</h2>
       <div class="row"><button class="sm" id="summon">영웅 소환</button><button class="sm x10" id="summon10">10연속 소환</button></div>
       <div class="row"><button class="sm tkb" id="summonT">특수 소환권 0장</button></div>
@@ -565,7 +606,8 @@ function newRun(){
 }
 const opTxt=o=>o.op==='×'?'×'+o.v:o.op==='÷'?'÷'+o.v:(o.v>=0?'+':'')+Math.floor(o.v);
 const good=o=>o.op==='×'||(o.op==='+'&&o.v>=0);
-const crowdR=n=>Math.min(.62,.05+.04*Math.sqrt(Math.max(0,n)));
+const crowdR=n=>Math.min(.3,.05+.03*Math.sqrt(Math.max(0,n)));
+const bigS=n=>1+.75*Math.max(0,Math.min(1,Math.log10(Math.max(1,n)/60)/Math.log10(25)));
 
 function resize(){const r=game.getBoundingClientRect();dpr=window.devicePixelRatio||1;W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
 const ro=new ResizeObserver(resize);ro.observe(game);
@@ -1379,13 +1421,13 @@ function sDraw(x,y,s,key,f,C){const img=sSprite(key,f,C),k=s/S0;ctx.drawImage(im
 function muzzle(x,y,s){const tx=x+s*.26,ty=y-s*1.75;ctx.save();ctx.globalCompositeOperation='lighter';
   const g=ctx.createRadialGradient(tx,ty,0,tx,ty,s*.5);g.addColorStop(0,'rgba(255,255,220,.95)');g.addColorStop(.3,'rgba(120,200,255,.7)');g.addColorStop(1,'rgba(60,120,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(tx,ty,s*.5,0,7);ctx.fill();ctx.restore();}
 function crowd(cx,cz,n,tm,time,lead,mode,flock){
-  const m=Math.min(Math.ceil(n),200),list=[];
-  for(let i=0;i<m;i++){const a=i*2.39996,r=.05*Math.sqrt(i);
+  const m=Math.min(Math.ceil(n),90),list=[],rr=Math.max(.02,crowdR(n)-.03),bs=bigS(n);
+  for(let i=0;i<m;i++){const a=i*2.39996,r=rr*Math.sqrt(i/Math.max(1,m-1));
     const bx=flock&&flock.x[i]!==undefined?flock.x[i]:cx;
     list.push([bx+Math.cos(a)*r+Math.sin(time*2.1+i*1.7)*.008,cz+Math.sin(a)*r*.8+Math.cos(time*1.6+i*2.3)*.008,i,flock&&flock.s[i]!==undefined?flock.s[i]:1]);}
   list.sort((a,b)=>b[1]-a[1]);
   const run=mode==='run'||mode==='fight',cheer=mode==='cheer',fire=R&&R.muzzle>0;
-  for(const[x,z,i,sc]of list){const p=proj(x,z);if(p.p<=0)continue;const s=p.u*.12*Math.max(.1,sc);
+  for(const[x,z,i,sc]of list){const p=proj(x,z);if(p.p<=0)continue;const s=p.u*.12*bs*Math.max(.1,sc);
     const f=run?Math.floor(time*12+i*1.3)%8:0,jump=cheer?Math.abs(Math.sin(time*7+i))*s*.6:0;
     sDraw(p.x,p.y-jump,s,'me',f,SPAL.me);if(fire&&(i+Math.floor(time*30))%3===0)muzzle(p.x,p.y-jump,s);}
 }
@@ -1571,7 +1613,7 @@ function draw(time){
 }
 
 let PAUSED=false;
-function loop(ts){const t=ts/1000,dt=Math.min(.05,t-last||0);last=t;const sp=G.speed||1;if(!PAUSED)for(let i=0;i<sp;i++)update(dt);{const pb=$('pauseB'),run=R&&R.state==='run'&&!PAUSED;if(pb.hidden===run)pb.hidden=!run;}draw(t);skillUi();requestAnimationFrame(loop);}
+function loop(ts){const t=ts/1000,dt=Math.min(.05,t-last||0);last=t;const sp=G.speed||1;if(!PAUSED)for(let i=0;i<sp;i++)update(dt);{const pb=$('pauseB'),run=R&&R.state==='run'&&!PAUSED;if(pb.hidden===run)pb.hidden=!run;}navSync();draw(t);skillUi();requestAnimationFrame(loop);}
 function spdUi(){const b=$('spdB'),sp=G.speed||1;b.textContent=sp+'배속';b.className='spd'+(sp>1?' x'+sp:'');}
 $('spdB').addEventListener('pointerdown',e=>e.stopPropagation());
 $('spdB').addEventListener('click',()=>{G.speed=(G.speed||1)%3+1;save();spdUi();});
@@ -1705,8 +1747,8 @@ function PT(h){
 
 const portrait=h=>`<img class="pt" src="${PT(h)}" alt="">`;
 const tierCls=t=>'tier t'+t[0];
-function hudUp(){applyAllSk();$('cur').innerHTML=`<span>💎 루비 ${fmt(G.ruby||0)}</span><span>🔮 크리스탈 ${G.cr||0}/3</span><span>🎟 소환권 ${G.tk||0}</span>`;
-  {const qn=qReady(),qb=$('questB');qb.textContent=qn?`퀘스트 보상 ${qn}개!`:'퀘스트';qb.classList.toggle('ready',qn>0);}
+function hudUp(){applyAllSk();$('cur3').innerHTML=$('cur').innerHTML=`<span>💎 루비 ${fmt(G.ruby||0)}</span><span>🔮 크리스탈 ${G.cr||0}/3</span><span>🎟 소환권 ${G.tk||0}</span>`;$('cur3').innerHTML=$('cur').innerHTML;
+  {const qn=qReady(),qb=$('questB');qb.innerHTML='<i>📜</i>퀘스트'+(qn?`<em>${qn}</em>`:'');const dn=dqReady(),an=qn-dn;$('qdN').textContent=dn||'';$('qdN').hidden=!dn;$('qaN').textContent=an||'';$('qaN').hidden=!an;}
   $('slotB').textContent=`저장 ${SLOT} · 바꾸기`;{const b=$('attB'),rd=attReady();b.textContent=rd?'출석 보상 받기!':`출석 ${G.att?G.att.streak:0}일째 · 내일 또 와요`;b.classList.toggle('ready',rd);}$('hs').textContent=`${D().name} ${RCH()+1}-${(RS()-1)%10+1}`;$('hg').textContent=fmt(G.gold);$('he').textContent=EPOW().toFixed(1);fixSel(G);{const d=G.sel.d,rs=G.sel.s,c=chap(rs);$('mstage').textContent=`${DIFF[d].name} ${c+1}-${(rs-1)%10+1} · `+(rs%10===0?'챕터 보스 (매우 강함!)':`중간 보스 ${rs%5===0||G.stage>=8?2:1}마리 + 최종 보스`);
   $('chT').textContent=`챕터 ${c+1}`;$('chP').disabled=c===0;$('chN').disabled=!canPlay(G,d,(c+1)*10+1);
   let h='';for(let k=c*10+1;k<=c*10+10;k++){const ok=canPlay(G,d,k);h+=`<button data-s="${k}" style="--dc:${DIFF[d].col}" class="${k===rs?'on':k<=G.prog[d]?'clr':ok?'nx':''}${k%10===0?' bs':''}" ${ok?'':'disabled'}>${k%10===0?'B':(k-1)%10+1}</button>`;}$('sgrid').innerHTML=h;}
@@ -1750,16 +1792,15 @@ function pull(minB,W){
 }
 $('summon').addEventListener('click',()=>{
   if(G.gold<SUMMON)return;G.gold-=SUMMON;const{h,isNew}=pull();
-  $('snote').innerHTML=isNew?`<b>${h.tier} ${esc(h.name)}</b> 획득!`:`${esc(h.name)} 중복! 레벨 ${lv(h.id)}`;save();hudUp();
+  $('snote').innerHTML='';save();hudUp();showPull('소환 결과',[{h,nw:isNew,n:1}]);
 });
 $('summonT').addEventListener('click',()=>{if(!(G.tk>0))return;G.tk--;const{h,isNew}=pull(false,GW2);
-  $('snote').innerHTML=`특수 소환! <span class="pull t${h.tier}">${h.tier} ${esc(h.name)}${isNew?' NEW':' (Lv+1)'}</span>`;save();hudUp();});
+  $('snote').innerHTML='';save();hudUp();showPull('특수 소환 결과',[{h,nw:isNew,n:1}]);});
 $('summon10').addEventListener('click',()=>{
   const c=SUMMON*9;if(G.gold<c)return;G.gold-=c;const res={};
   let hi=false;for(let i=0;i<10;i++){const{h,isNew}=pull(i===9&&!hi);if('SAB'.includes(h.tier))hi=true;const o=res[h.id]||(res[h.id]={h,n:0,nw:false});o.n++;if(isNew)o.nw=true;}
   const list=Object.values(res).sort((a,b)=>GRADES.indexOf(a.h.tier)-GRADES.indexOf(b.h.tier));
-  $('snote').innerHTML='10회 소환 결과<br>'+list.map(o=>`<span class="pull t${o.h.tier[0]}">${o.h.tier} ${esc(o.h.name)}${o.n>1?' ×'+o.n:''}${o.nw?' NEW':''}</span>`).join(' ');
-  save();hudUp();
+  $('snote').innerHTML='';save();hudUp();showPull('10회 소환 결과',list);
 });
 $('gtabs').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){HF=b.dataset.g;renderHeroes();}});
 // ---------- 저장 슬롯 · 초기화 ----------
@@ -1874,13 +1915,24 @@ $('resumeB').addEventListener('click',()=>{$('pause').hidden=true;PAUSED=false;i
 $('quitB').addEventListener('click',()=>ask('나가기','이번 판을 포기하고 메뉴로 나갈까요? 이번 판 보상은 받지 못해요.',()=>{PAUSED=false;if(AU.ctx)AU.ctx.resume();if(R.inf)rankAdd(R.is-1);R.state='done';livesUi();auMode('menu');$('skills').innerHTML='';$('menu').hidden=false;hudUp();}));
 let SETFROM='menu';
 function openSet(from){SETFROM=from;$('nickI').value=G.nick||'';$('cpMsg').textContent='';$('bgmR').value=Math.round(AU.bgm*100);$('sfxR').value=Math.round(AU.sfx*100);$('bgmV').textContent=$('bgmR').value;$('sfxV').textContent=$('sfxR').value;$(from).hidden=true;$('settings').hidden=false;}
-$('setB').addEventListener('click',()=>openSet('menu'));$('pSetB').addEventListener('click',()=>openSet('pause'));
-$('setClose').addEventListener('click',()=>{$('settings').hidden=true;$(SETFROM).hidden=false;if(SETFROM==='menu')hudUp();});
+$('setB').addEventListener('click',()=>openSet('more'));$('pSetB').addEventListener('click',()=>openSet('pause'));
+$('setClose').addEventListener('click',()=>{$('settings').hidden=true;$(SETFROM).hidden=false;if(SETFROM!=='pause')hudUp();});
 $('bgmR').addEventListener('input',e=>{AU.bgm=e.target.value/100;$('bgmV').textContent=e.target.value;auVol();auSave();});
 $('sfxR').addEventListener('input',e=>{AU.sfx=e.target.value/100;$('sfxV').textContent=e.target.value;auVol();auSave();});
 $('testS').addEventListener('click',()=>{auInit();if(AU.ctx&&AU.ctx.state==='suspended')AU.ctx.resume();setTimeout(()=>{SFX.shot();setTimeout(()=>SFX.zdie(),150);setTimeout(()=>SFX.gate(true),350);setTimeout(()=>SFX.roar(),700);},50);});
 document.addEventListener('pointerdown',()=>{if(!PAUSED)auInit();},true);
 document.addEventListener('click',e=>{if(e.target.closest('button'))SFX.click();},true);
+const TABS=['menu','upg','heroes','quest','shop','more'];
+function goTab(t){for(const o of document.querySelectorAll('.ov'))o.hidden=true;$(t).hidden=false;if(t==='heroes')$('snote').textContent='';if(t==='quest')renderQuest();if(t==='shop')renderShop();hudUp();$(t).scrollTop=0;}
+$('bnav').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;e.stopImmediatePropagation();goTab(b.dataset.tab);},true);
+$('qtabs').addEventListener('click',e=>{const b=e.target.closest('[data-qt]');if(!b)return;for(const x of $('qtabs').children)x.classList.toggle('on',x===b);$('qd').hidden=b.dataset.qt!=='d';$('qa').hidden=b.dataset.qt!=='a';});
+$('slotB2').addEventListener('click',()=>$('slotB').click());$('rankB2').addEventListener('click',()=>$('rankB').click());$('attB2').addEventListener('click',()=>$('attB').click());
+const NAVB=[...$('bnav').children];
+function navSync(){const run=R&&R.state==='run';let cur=null;if(!run)for(const t of TABS)if(!$(t).hidden){cur=t;break;}const show=!!cur;if($('bnav').hidden===show)$('bnav').hidden=!show;if(show)for(const b of NAVB){const on=b.dataset.tab===cur;if(b.classList.contains('on')!==on)b.classList.toggle('on',on);}}
+function showPull(title,list){$('pullT').textContent=title;const one=list.length===1;$('pgrid').style.setProperty('--pc',one?1:list.length<=4?2:3);
+  $('pgrid').innerHTML=list.map((o,i)=>`<div class="pc g${o.h.tier}${one?' big':''}" style="animation-delay:${i*.09}s">${o.nw?'<span class="nw">NEW</span>':''}${portrait(o.h)}<span class="${tierCls(o.h.tier)}">${o.h.tier}</span><b style="font-weight:400">${esc(o.h.name)}</b><small>${o.nw?esc(o.h.role):`Lv ${lv(o.h.id)}${o.n>1?` (+${o.n})`:' (+1)'}`}</small></div>`).join('');
+  $('pullOv').hidden=false;if(list.some(o=>o.h.tier==='S'||o.h.tier==='A')){SFX.win();}else SFX.item();}
+$('pullOk').addEventListener('click',()=>{$('pullOv').hidden=true;});
 $('start').addEventListener('click',()=>{auInit();auMode('battle');newRun();$('menu').hidden=true;});
 const rubyP=()=>Math.round(25*Math.pow(1.065,Math.max(0,(G.best||1)-1)));
 const SHOP=[
