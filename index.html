@@ -76,6 +76,9 @@ button[disabled]{opacity:.45;cursor:default}
 .slotb{min-height:36px;font-size:15px;padding:4px 14px;background:rgba(255,248,230,.15);border:2px solid #fff3cf}
 .danger{background:#8e1c1c}
 .tabov{padding-bottom:86px}
+.wkcard{text-align:left;font-family:system-ui,sans-serif;font-size:13px;line-height:1.5;background:linear-gradient(180deg,#fff8e6,#ffe9b0)}.wkcard b{font-size:16px;display:block}.wkcard em{font-style:normal;color:#c9302c;font-weight:700}
+.wkr{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:6px 0;font-weight:700}
+.b2 .nx{display:block;text-align:center;font-size:11px;font-family:system-ui,sans-serif;color:#2f8a3e;font-weight:700}
 .nickrow{display:grid;grid-template-columns:1fr auto;gap:6px;width:100%;max-width:340px}.nickrow input{font:inherit;font-size:16px;padding:8px 10px;border-radius:12px;border:2px solid #f0b429;background:#fff8e6;color:#2b2116;min-width:0}.nickrow button{min-height:42px}
 .rbi{display:inline-block;width:.95em;height:.95em;vertical-align:-.12em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 2h10l4 5-9 11L1 7z' fill='%23e0203a'/%3E%3Cpath d='M5 2h10l4 5H1z' fill='%23ff5a6e'/%3E%3Cpath d='M1 7h18l-9 11z' fill='%23b0102a'/%3E%3Cpath d='M6 7l4 11 4-11z' fill='%23d81a34'/%3E%3Cpath d='M7 3.5h3L8.5 6z' fill='%23ffd0d6'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
 .lack{display:block;font-size:10px;font-family:system-ui,sans-serif;color:#fff;opacity:.9;line-height:1.1}
@@ -236,7 +239,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
         <button class="tile t-rank" id="rankB2">🏆 랭킹</button>
         <button class="tile t-att" id="attB2">출석 체크</button>
       </div>
-      <p style="font-size:13px;font-family:system-ui,sans-serif;color:#fff3cf;opacity:.8">탑로드 좀비 디펜스 · v36</p>
+      <p style="font-size:13px;font-family:system-ui,sans-serif;color:#fff3cf;opacity:.8">탑로드 좀비 디펜스 · v38</p>
     </div>
     <div class="ov" id="slots" hidden>
       <h2>저장 슬롯</h2>
@@ -304,6 +307,9 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
         <div>좀비가 끝없이 몰려오고, 일정 시간마다 <em style="font-style:normal;color:#8a4fd1;font-weight:700">층 수문장 보스</em>가 나와요. 보스를 잡으면 다음 층으로 올라가고 적이 더 강해져요. 병사가 전멸하면 끝!<br>
         · 처음 돌파한 층: 금화·루비 큰 보상, 10층마다 특수 소환권 1장<br>· 이미 돌파한 층: 보상이 적어요(금화 15%, 5층마다 루비 1)<br>· <b>모두 같은 조건</b>으로 시작해요 (강화·영웅 미적용, 병사 25명)<br>· 5층마다 강화 3개 중 1개 선택 · 높은 층일수록 효과 UP<br>· 최고 층 기록이 전체 랭킹에 올라가요.<br>· 목숨 40개 · 좀비가 방어선을 지나가면 목숨이 줄어요.</div>
       </div>
+      <div class="card wkcard"><b>🏆 주간 랭킹 보상</b><div>매주 <em>월요일 0시</em>에 무한 모드 랭킹이 초기화돼요.<br>지난주 순위에 따라 다음 접속 때 보상이 자동 지급돼요.</div>
+        <div class="wkr"><span>🥇 1위</span><span>특수 소환권 15 · 루비 900 · 금화 60k</span><span>🥈 2위</span><span>특수 소환권 10 · 루비 600 · 금화 40k</span><span>🥉 3위</span><span>특수 소환권 5 · 루비 300 · 금화 20k</span></div>
+        <div id="wkLeft" style="color:#8a4fd1;font-weight:700"></div></div>
       <p id="infInfo" style="font-size:20px">최고 기록 0층</p>
       <button class="go" id="infGo">무한 모드 시작</button>
       <button id="infClose">돌아가기</button>
@@ -487,15 +493,16 @@ function fixSel(g){if(g===G&&R&&R.inf&&R.state==='run')return;let{d,s}=g.sel||{}
 
 const startN=()=>10+G.upS*3;
 const UPS=[
-  {k:'upS',name:'시작 병력',base:70,g:1.13,show:()=>`${startN()}명`,desc:'출전 병사 +3명씩'},
-  {k:'upA',name:'총 공격력',base:60,g:1.09,show:()=>`×${ourA().toFixed(2)}`,desc:'+4%씩 곱연산 · 적 체력을 따라잡아요'},
-  {k:'upR',name:'연사 속도',base:80,g:1.065,show:()=>`×${fireMul().toFixed(2)}`,desc:'레벨마다 조금씩 · 높을수록 오르는 폭 감소 (최대 300)',max:300},
-  {k:'upD',name:'방어',base:80,g:1.065,show:()=>`${(armorDef()*100).toFixed(1)}%`,desc:'받는 피해 감소 (높을수록 감소폭 줄어듦) · 5레벨마다 목숨 +1 (최대 300)',max:300},
-  {k:'upT',name:'관문 축복',base:150,g:1.08,show:()=>`+${(gateB()*100).toFixed(1)}%`,desc:'+관문 숫자 증가 (높을수록 증가폭 감소, 최대 200)',max:200},
-  {k:'upG',name:'금화 보너스',base:200,g:1.2,show:()=>`+${G.upG*2}%`,desc:'모든 보상 +2%씩'}
+  {k:'upS',name:'시작 병력',base:40,p:.9,g:1.035,show:()=>`${startN()}명`,desc:'출전 병사 +3명씩'},
+  {k:'upA',name:'총 공격력',base:40,p:.9,g:1.03,show:()=>`×${ourA().toFixed(2)}`,desc:'+3.5%씩 곱연산 · 적 체력을 따라잡는 핵심 강화'},
+  {k:'upR',name:'연사 속도',base:50,p:.9,g:1.02,show:()=>`×${fireMul().toFixed(2)}`,desc:'높을수록 오르는 폭 감소 (최대 300)',max:300},
+  {k:'upD',name:'방어',base:50,p:.9,g:1.02,show:()=>`${(armorDef()*100).toFixed(1)}%`,desc:'받는 피해 감소 (높을수록 감소폭 줄어듦) · 5레벨마다 목숨 +1 (최대 300)',max:300},
+  {k:'upT',name:'관문 축복',base:80,p:.9,g:1.025,show:()=>`+${(gateB()*100).toFixed(1)}%`,desc:'+관문 숫자 증가 (높을수록 증가폭 감소, 최대 200)',max:200},
+  {k:'upG',name:'금화 보너스',base:120,p:1,g:1.05,show:()=>`+${G.upG*2}%`,desc:'모든 보상 +2%씩'}
 ];
-const upCost=u=>Math.round(u.base*Math.pow(u.g,G[u.k]||0));
-const ourA=()=>Math.pow(1.04,G.upA);
+const upCostL=(u,L)=>Math.round(u.base*Math.pow(1+L,u.p||0)*Math.pow(u.g,L));
+const upCost=u=>upCostL(u,G[u.k]||0);
+const ourA=()=>Math.pow(1.035,G.upA||0);
 const fireMul=()=>1+1.8*(1-Math.pow(.99,Math.min(300,G.upR||0)));
 const gateB=()=>.5*(1-Math.pow(.98,Math.min(200,G.upT||0)));
 const armorDef=()=>.6*(1-Math.pow(.985,Math.min(300,G.upD||0)));
@@ -922,10 +929,20 @@ function infUp(e){const st=R.is,first=st>(G.infBest||0),mul=(1+G.upG*.02)*Math.p
 const RANK_DB='https://top-load-default-rtdb.firebaseio.com';
 const PID=(()=>{try{let v=localStorage.getItem('topRoadPID');if(!v){v=Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem('topRoadPID',v);}return v;}catch(e){return 'anon';}})();
 const RKEY=()=>PID+'_'+SLOT;
+const WEEK=()=>Math.floor((Date.now()+9*3600e3-4*86400e3)/(7*86400e3));
+const weekLeft=()=>{const e=(WEEK()+1)*7*86400e3+4*86400e3-9*3600e3-Date.now(),d=Math.floor(e/86400e3),h=Math.floor(e%86400e3/3600e3);return d>0?`${d}일 ${h}시간`:`${h}시간 ${Math.floor(e%3600e3/60e3)}분`;};
+const WREW=[{tk:15,ruby:900,g:60000,t:'1위'},{tk:10,ruby:600,g:40000,t:'2위'},{tk:5,ruby:300,g:20000,t:'3위'}];
+function wkFix(){const w=WEEK();if(!G.wk||G.wk.id!==w){const old=G.wk;G.wk={id:w,best:0,prev:old&&old.id===w-1?old.best:0,prevId:w-1};save();}return G.wk;}
+function wkBest(){return wkFix().best;}
+async function wkClaim(){if(!RANK_DB)return;const wk=wkFix(),pid=wk.id-1;G.wclaim=G.wclaim||{};if(G.wclaim[pid])return;
+  await rankSync();const L=await rankFetch();if(!L)return;if(wk.prev>0&&!L.some(r=>r.k===RKEY()))return;const list=L.map(r=>({k:r.k,v:r.w===pid?(r.ws||0):r.pw===pid?(r.pws||0):0,t:r.t||0})).filter(r=>r.v>0).sort((a,b)=>b.v-a.v||a.t-b.t);
+  G.wclaim[pid]=1;const i=list.findIndex(r=>r.k===RKEY());save();if(i<0||i>2)return;const rw=WREW[i];
+  G.tk=(G.tk||0)+rw.tk;G.ruby=(G.ruby||0)+rw.ruby;G.gold+=rw.g;save();hudUp();
+  setTimeout(()=>ask(`🏆 주간 랭킹 ${rw.t}!`,`지난주 무한 모드 ${rw.t}를 차지했어요!\n보상: 특수 소환권 ${rw.tk}장 · 루비 ${rw.ruby} · 금화 ${fmt(rw.g)}`,()=>{}),800);}
 let rankBusy=false;
-async function rankSync(){if(!RANK_DB||INFBAK)return;const P=G.prog||{};if(!(G.infBest||P.easy))return;
-  const rec={n:(G.nick||`용사${PID.slice(0,4)}`).slice(0,10),s:G.infBest||0,e:P.easy||0,no:P.normal||0,h:P.hard||0,he:P.hell||0,d:today(),t:Date.now()};
-  const sig=JSON.stringify([rec.n,rec.s,rec.e,rec.no,rec.h,rec.he]);if(G.rsig===sig)return;
+async function rankSync(){if(!RANK_DB||INFBAK)return;const P=G.prog||{};if(!(G.infBest||P.easy||wkFix().best))return;
+  const wk=wkFix(),rec={n:(G.nick||`용사${PID.slice(0,4)}`).slice(0,10),s:G.infBest||0,e:P.easy||0,no:P.normal||0,h:P.hard||0,he:P.hell||0,w:wk.id,ws:wk.best||0,pw:wk.prevId,pws:wk.prev||0,d:today(),t:Date.now()};
+  const sig=JSON.stringify([rec.n,rec.s,rec.e,rec.no,rec.h,rec.he,rec.w,rec.ws,rec.pws]);if(G.rsig===sig)return;
   try{const r=await fetch(`${RANK_DB}/rank/${RKEY()}.json`,{method:'PUT',body:JSON.stringify(rec)});if(r.ok){G.rsig=sig;save();}}catch(e){}}
 function rankSubmit(){setTimeout(rankSync,1200);}
 async function rankFetch(){if(!RANK_DB)return null;try{const r=await fetch(`${RANK_DB}/rank.json`,{cache:'no-store'});if(!r.ok)return null;const o=await r.json()||{};return Object.entries(o).map(([k,v])=>({...v,k}));}catch(e){return null;}}
@@ -934,7 +951,7 @@ function rankAdd(st){if(st<1)return;let L=[];try{L=JSON.parse(localStorage.getIt
 function finish(win){setTimeout(livesUi,0);if(R.state!=='done'){if(win)SFX.win();else SFX.lose();auMode('menu');}
   if(R.state==='done')return;
   const st=G.stage;R.state='done';const S=G.stats||(G.stats={});S.kills=(S.kills||0)+R.kills;S.bosses=(S.bosses||0)+R.bk;S.gates=(S.gates||0)+R.gates;S.crates=(S.crates||0)+R.crates;S.plays=(S.plays||0)+1;if(win)S.wins=(S.wins||0)+1;
-  if(R.inf){const reached=R.is-1;infExit();rankAdd(reached);rankSubmit(reached);save();setTimeout(()=>{$('rt').textContent='무한 모드 종료';
+  if(R.inf){const reached=R.is-1;infExit();{const wk=wkFix();if(reached>wk.best)wk.best=reached;}rankAdd(reached);rankSubmit(reached);save();setTimeout(()=>{$('rt').textContent='무한 모드 종료';
     $('rp').innerHTML=`${reached}층까지 돌파 · 좀비 ${fmt(R.kills)}마리<br>이번 판 금화 +${fmt(R.infG)} · 루비 +${R.infR}${R.crys?` · 크리스탈 +${R.crys}`:''}<br>최고 기록 ${G.infBest||0}층`;$('rb').textContent='확인';$('res').hidden=false;$('skills').innerHTML='';hudUp();},800);return;}
   setTimeout(()=>{
     const mul=(1+G.upG*.02)*Math.pow(1.045,st)*D().rew*(R.goldH||1);
@@ -1829,7 +1846,7 @@ function hudUp(){applyAllSk();$('cur3').innerHTML=$('cur').innerHTML=`<span><i c
   let h='';for(let k=c*10+1;k<=c*10+10;k++){const ok=canPlay(G,d,k);h+=`<button data-s="${k}" style="--dc:${DIFF[d].col}" class="${k===rs?'on':k<=G.prog[d]?'clr':ok?'nx':''}${k%10===0?' bs':''}" ${ok?'':'disabled'}>${k%10===0?'B':(k-1)%10+1}</button>`;}$('sgrid').innerHTML=h;}
   $('diff').innerHTML=Object.entries(DIFF).filter(([k])=>DK.includes(k)).map(([k,d])=>`<button data-d="${k}" style="--dc:${d.col}" class="${G.sel.d===k?'on':dOpen(G,k)?'':'lock'}">${dOpen(G,k)?'':'🔒'}${d.name}</button>`).join('');
   $('dinfo').textContent=`${D().desc} · 적 전투력 ×${EPOW().toFixed(1)}`;
-  $('ups').innerHTML=UPS.map(u=>{const c=upCost(u),mx=u.max&&G[u.k]>=u.max;return `<div class="up"><span>${u.name} <b>${u.show()}</b> <span style="font-size:13px;color:#6d5d45">Lv ${G[u.k]||0}</span><small>${u.desc}</small></span><span class="b2"><button class="sm" data-u="${u.k}" ${mx||G.gold<c?'disabled':''}>${mx?'최대':fmt(c)}</button>${mx?'':(()=>{const t=up10(u);return `<button class="sm x10" data-u10="${u.k}" ${G.gold<t.c?'disabled':''}>×${t.n} ${fmt(t.c)}</button>`;})()}</span></div>`;}).join('');
+  $('ups').innerHTML=UPS.map(u=>{const c=upCost(u),mx=u.max&&G[u.k]>=u.max;return `<div class="up"><span>${u.name} <b>${u.show()}</b> <span style="font-size:13px;color:#6d5d45">Lv ${G[u.k]||0}</span><small>${u.desc}</small></span><span class="b2"><small class="nx">${mx?'':`다음: ${(()=>{G[u.k]=(G[u.k]||0)+1;const v=u.show();G[u.k]--;return v;})()}`}</small><button class="sm" data-u="${u.k}" ${mx||G.gold<c?'disabled':''}>${mx?'최대':fmt(c)}</button>${mx?'':(()=>{const t=up10(u);return `<button class="sm x10" data-u10="${u.k}" ${G.gold<t.c?'disabled':''}>×${t.n} ${fmt(t.c)}</button>`;})()}</span></div>`;}).join('');
   const st=G.stage,hp=HEROES.length;
   $('power').innerHTML=`<div class="me">아군 공격력<b>×${ourA().toFixed(2)}</b></div><div class="en">적 전투력<b>×${EPOW().toFixed(2)}</b></div><div>지역<b style="font-size:16px">${RCH()+1}장 ${TH().name}</b></div><div>진행도<b style="font-size:13px;line-height:1.3">${DK.map(k=>`${DIFF[k].name} ${G.prog[k]}`).join(' · ')}</b></div>`;
   $('team').innerHTML=[0,1,2].map(i=>{const id=G.team[i];if(!id)return `<div class="slot empty">빈 자리</div>`;const h=HB[id];
@@ -1993,7 +2010,7 @@ $('diff').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!
 $('sgrid').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||b.disabled)return;G.sel={d:G.sel.d,s:+b.dataset.s};fixSel(G);save();hudUp();});
 $('chP').addEventListener('click',()=>{const c=chap(G.sel.s);if(c<1)return;G.sel.s=Math.min((c-1)*10+10,G.prog[G.sel.d]+1);G.sel.s=Math.max((c-1)*10+1,Math.min(G.sel.s,(c-1)*10+10));fixSel(G);save();hudUp();});
 $('chN').addEventListener('click',()=>{const c=chap(G.sel.s),d=G.sel.d;if(!canPlay(G,d,(c+1)*10+1))return;let s2=(c+1)*10+1;while(s2<(c+2)*10&&canPlay(G,d,s2+1))s2++;G.sel.s=s2;fixSel(G);save();hudUp();});
-function up10(u){let c=0,n=0,l=G[u.k]||0;while(n<10&&!(u.max&&l>=u.max)){c+=Math.round(u.base*Math.pow(u.g,l));l++;n++;}return{c,n};}
+function up10(u){let c=0,n=0,l=G[u.k]||0;while(n<10&&!(u.max&&l>=u.max)){c+=upCostL(u,l);l++;n++;}return{c,n};}
 function lv10(id){let c=0,l=lv(id);for(let i=0;i<10;i++){c+=Math.ceil(RBC[HB[id].tier]*(1+.3*(l-1)));l++;}return c;}
 
 $('ups').addEventListener('click',e=>{const b10=e.target.closest('[data-u10]');if(b10){const u=UPS.find(x=>x.k===b10.dataset.u10),t=up10(u);if(G.gold<t.c||!t.n)return;G.gold-=t.c;stat('ups',t.n);G[u.k]=(G[u.k]||0)+t.n;save();hudUp();return;}
@@ -2001,7 +2018,7 @@ $('ups').addEventListener('click',e=>{const b10=e.target.closest('[data-u10]');i
 $('pauseB').addEventListener('pointerdown',e=>e.stopPropagation());
 $('pauseB').addEventListener('click',()=>{if(!R||R.state!=='run')return;PAUSED=true;$('pinfo').textContent=`${D().name} ${RCH()+1}-${(RS()-1)%10+1} · 병사 ${fmt(Math.ceil(R.n))}명 · 좀비 ${fmt(R.kills)}마리 처치`;$('pause').hidden=false;if(AU.ctx)AU.ctx.suspend();});
 $('resumeB').addEventListener('click',()=>{$('pause').hidden=true;PAUSED=false;if(AU.ctx)AU.ctx.resume();});
-$('quitB').addEventListener('click',()=>ask('나가기','이번 판을 포기하고 메뉴로 나갈까요? 이번 판 보상은 받지 못해요.',()=>{PAUSED=false;if(AU.ctx)AU.ctx.resume();if(R.inf){infExit();rankAdd(R.is-1);rankSubmit(R.is-1);}R.state='done';livesUi();auMode('menu');$('skills').innerHTML='';$('menu').hidden=false;hudUp();}));
+$('quitB').addEventListener('click',()=>ask('나가기','이번 판을 포기하고 메뉴로 나갈까요? 이번 판 보상은 받지 못해요.',()=>{PAUSED=false;if(AU.ctx)AU.ctx.resume();if(R.inf){infExit();{const wk=wkFix();if(R.is-1>wk.best)wk.best=R.is-1;}rankAdd(R.is-1);rankSubmit(R.is-1);}R.state='done';livesUi();auMode('menu');$('skills').innerHTML='';$('menu').hidden=false;hudUp();}));
 let SETFROM='menu';
 function openSet(from){SETFROM=from;$('nickI').value=G.nick||'';$('cpMsg').textContent='';$('bgmR').value=Math.round(AU.bgm*100);$('sfxR').value=Math.round(AU.sfx*100);$('bgmV').textContent=$('bgmR').value;$('sfxV').textContent=$('sfxR').value;$(from).hidden=true;$('settings').hidden=false;}
 $('setB').addEventListener('click',()=>openSet('more'));$('pSetB').addEventListener('click',()=>openSet('pause'));
@@ -2040,30 +2057,30 @@ function renderShop(){$('cur2').innerHTML=$('cur').innerHTML;$('slistS').innerHT
 $('shopB').addEventListener('click',()=>{$('menu').hidden=true;hudUp();renderShop();$('shop').hidden=false;});
 $('shopClose').addEventListener('click',()=>{$('shop').hidden=true;$('menu').hidden=false;hudUp();});
 $('slistS').addEventListener('click',e=>{const b=e.target.closest('[data-sh]');if(!b||b.disabled)return;const it=SHOP.find(x=>x.id===b.dataset.sh);if(!it.ok())return;const m=it.buy();save();hudUp();renderShop();toast(m);});
-$('infB').addEventListener('click',()=>{$('infInfo').textContent=`최고 기록 ${G.infBest||0}층`;$('menu').hidden=true;$('inf').hidden=false;});
+$('infB').addEventListener('click',()=>{$('infInfo').textContent=`이번 주 최고 ${wkBest()}층 · 역대 최고 ${G.infBest||0}층`;$('wkLeft').textContent=`⏳ 이번 주 초기화까지 ${weekLeft()}`;$('menu').hidden=true;$('inf').hidden=false;});
 $('infClose').addEventListener('click',()=>{$('inf').hidden=true;$('menu').hidden=false;hudUp();});
 function infEnter(){if(INFBAK)return;INFBAK={team:G.team,heroes:G.heroes,hsk:G.hsk,upS:G.upS,upA:G.upA,upR:G.upR,upD:G.upD,upT:G.upT,upG:G.upG};
   G.team=[];G.heroes={...G.heroes};G.hsk={};G.upS=G.upA=G.upR=G.upD=G.upT=G.upG=0;}
 function infExit(){if(!INFBAK)return;Object.assign(G,INFBAK);INFBAK=null;applyAllSk();save();}
 $('infGo').addEventListener('click',()=>{auInit();auMode('battle');infEnter();G.diff='inf';G.stage=1;newRun();R.inf=true;R.is=1;R.T=30;R.infG=0;R.infR=0;R.n=25;R.prevN=25;R.ibuf=[];$('hs').textContent='무한 1층';floorBan(1,'끝까지 버텨라!');R.adm=1;$('he').textContent=EPOW().toFixed(1);$('inf').hidden=true;$('menu').hidden=true;pop('무한 모드 · 1층','#d6a8ff',0,PL()+9);});
-const RB=[{k:'s',name:'무한',u:v=>`${v}층`},{k:'e',name:'쉬움'},{k:'no',name:'보통'},{k:'h',name:'어려움'},{k:'he',name:'헬'}];
+const RB=[{k:'ws',name:'주간'},{k:'e',name:'쉬움'},{k:'no',name:'보통'},{k:'h',name:'어려움'},{k:'he',name:'헬'}];
 const stTxt=v=>v>0?`${Math.ceil(v/10)}-${(v-1)%10+1}`:'-';
-let RTAB='s',RCACHE=null;
-function drawRank(){const b=RB.find(x=>x.k===RTAB),me=RKEY(),myV=RTAB==='s'?(G.infBest||0):((G.prog||{})[{e:'easy',no:'normal',h:'hard',he:'hell'}[RTAB]]||0);
+let RTAB='ws',RCACHE=null;
+function drawRank(){const b=RB.find(x=>x.k===RTAB),me=RKEY(),myV=RTAB==='ws'?wkBest():((G.prog||{})[{e:'easy',no:'normal',h:'hard',he:'hell'}[RTAB]]||0);
   $('rtabs').innerHTML=RB.map(x=>`<button data-rt="${x.k}" class="${x.k===RTAB?'on':''}">${x.name}</button>`).join('');
-  let L,on=!!RCACHE;if(on)L=RCACHE.filter(r=>(r[RTAB]||0)>0).map(r=>({n:r.n,v:r[RTAB]||0,d:r.d,k:r.k,t:r.t||0})).sort((a,c)=>c.v-a.v||a.t-c.t);
-  else{let loc=[];try{loc=JSON.parse(localStorage.getItem('topRoadRank'))||[]}catch(e){}L=RTAB==='s'?loc.map(r=>({n:r.n,v:r.s,d:r.d})):[];}
-  const fmtV=v=>RTAB==='s'?`${v}층`:`${stTxt(v)}`;
-  const mi=on?L.findIndex(r=>r.k===me):-1;$('rankMe').textContent=`내 기록: ${RTAB==='s'?myV+'층':(myV?stTxt(myV)+' 클리어':'없음')}`+(mi>=0?` · ${mi+1}위 / ${L.length}명`:'');
+  let L,on=!!RCACHE;const wid=WEEK();if(on)L=RCACHE.filter(r=>(RTAB!=='ws'||r.w===wid)&&(r[RTAB]||0)>0).map(r=>({n:r.n,v:r[RTAB]||0,d:r.d,k:r.k,t:r.t||0})).sort((a,c)=>c.v-a.v||a.t-c.t);
+  else{let loc=[];try{loc=JSON.parse(localStorage.getItem('topRoadRank'))||[]}catch(e){}L=[];}
+  const fmtV=v=>RTAB==='ws'?`${v}층`:`${stTxt(v)}`;
+  const mi=on?L.findIndex(r=>r.k===me):-1;$('rankMe').textContent=(RTAB==='ws'?`⏳ 초기화까지 ${weekLeft()} · `:'')+`내 기록: ${RTAB==='ws'?myV+'층':(myV?stTxt(myV)+' 클리어':'없음')}`+(mi>=0?` · ${mi+1}위 / ${L.length}명`:'');
   $('rlist').innerHTML=(on?'<p style="font-size:14px;margin:0;color:#9fe08a">🌐 전체 플레이어 랭킹</p>':'<p style="font-size:13px;margin:0;color:#ffd0a0">📱 오프라인 · 이 기기 기록만 표시 중</p>')+
-    (L.length?L.slice(0,100).map((r,i)=>`<div class="rk${on&&r.k===me?' me':''}"><b>${i<3?['🥇','🥈','🥉'][i]:i+1}</b><span>${esc(r.n||'?')}<small style="display:block;font-family:system-ui,sans-serif;font-size:11px;color:#8a7a5a">${esc(r.d||'')}</small></span><span>${fmtV(r.v)}</span></div>`).join(''):'<p>아직 기록이 없어요. 첫 번째 주인공이 되어 보세요!</p>');}
+    (RTAB==='ws'?'<p style="font-size:13px;margin:0;color:#ffe28a">매주 월요일 0시 초기화 · 🥇 소환권15·루비900 / 🥈 소환권10·루비600 / 🥉 소환권5·루비300</p>':'')+(L.length?L.slice(0,100).map((r,i)=>`<div class="rk${on&&r.k===me?' me':''}"><b>${i<3?['🥇','🥈','🥉'][i]:i+1}</b><span>${esc(r.n||'?')}<small style="display:block;font-family:system-ui,sans-serif;font-size:11px;color:#8a7a5a">${esc(r.d||'')}</small></span><span>${fmtV(r.v)}</span></div>`).join(''):'<p>아직 기록이 없어요. 첫 번째 주인공이 되어 보세요!</p>');}
 async function renderRank(){$('rNick').value=G.nick||'';RCACHE=null;drawRank();$('rlist').innerHTML='<p>랭킹 불러오는 중…</p>';await rankSync();RCACHE=await rankFetch();drawRank();}
 $('rankB').addEventListener('click',()=>{renderRank();$('menu').hidden=true;$('rank').hidden=false;});
 $('rNickB').addEventListener('click',async()=>{const v=$('rNick').value.trim().replace(/[<>]/g,'').slice(0,10);if(!v){toast('닉네임을 입력해 주세요');return;}G.nick=v;G.rsig='';save();toast(`닉네임 「${esc(v)}」 저장!`);await rankSync();RCACHE=await rankFetch();drawRank();});
 $('rNick').addEventListener('keydown',e=>{if(e.key==='Enter')$('rNickB').click();});
 $('rtabs').addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(!b)return;RTAB=b.dataset.rt;drawRank();});
 $('rankClose').addEventListener('click',()=>{$('rank').hidden=true;$('menu').hidden=false;hudUp();});
-$('rankShare').addEventListener('click',async()=>{const t=`탑로드 좀비 디펜스 ${RTAB==='s'?`무한 모드 ${G.infBest||0}층 돌파`:`${RB.find(x=>x.k===RTAB).name} ${stTxt((G.prog||{})[{e:'easy',no:'normal',h:'hard',he:'hell'}[RTAB]]||0)} 클리어`}! 이길 수 있으면 도전해봐 👉 ${/^https?:/.test(location.protocol)?location.origin+location.pathname:location.href}`;try{if(navigator.share){await navigator.share({text:t});return;}}catch(e){return;}try{await navigator.clipboard.writeText(t);toast('기록 문구를 복사했어요!');}catch(e){toast(t);}});
+$('rankShare').addEventListener('click',async()=>{const t=`탑로드 좀비 디펜스 ${RTAB==='ws'?`이번 주 무한 모드 ${wkBest()}층 돌파`:`${RB.find(x=>x.k===RTAB).name} ${stTxt((G.prog||{})[{e:'easy',no:'normal',h:'hard',he:'hell'}[RTAB]]||0)} 클리어`}! 이길 수 있으면 도전해봐 👉 ${/^https?:/.test(location.protocol)?location.origin+location.pathname:location.href}`;try{if(navigator.share){await navigator.share({text:t});return;}}catch(e){return;}try{await navigator.clipboard.writeText(t);toast('기록 문구를 복사했어요!');}catch(e){toast(t);}});
 $('nickI').addEventListener('change',e=>{G.nick=e.target.value.trim().slice(0,10);save();rankSubmit();});
 const COUPONS={'2026':{tk:1,msg:'특수 영웅 소환권 1장 지급!'}};
 $('cpB').addEventListener('click',()=>{const c=$('cpI').value.trim().toUpperCase(),cp=COUPONS[c];G.cps=G.cps||{};
@@ -2113,7 +2130,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)bgStop();el
 window.addEventListener('pagehide',bgStop);window.addEventListener('blur',()=>{if(document.hidden)bgStop();});
 
 newRun();R.state='idle';$('skills').innerHTML='';
-hudUp();resize();requestAnimationFrame(loop);setTimeout(rankSync,3000);
+hudUp();resize();requestAnimationFrame(loop);setTimeout(rankSync,3000);setTimeout(wkClaim,4500);
 if(!G.welcome)openWelcome();else if(attReady())openAtt();
 }
 </script>
