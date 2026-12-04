@@ -76,6 +76,8 @@ button[disabled]{opacity:.45;cursor:default}
 .slotb{min-height:36px;font-size:15px;padding:4px 14px;background:rgba(255,248,230,.15);border:2px solid #fff3cf}
 .danger{background:#8e1c1c}
 .tabov{padding-bottom:86px}
+.nickrow{display:grid;grid-template-columns:1fr auto;gap:6px;width:100%;max-width:340px}.nickrow input{font:inherit;font-size:16px;padding:8px 10px;border-radius:12px;border:2px solid #f0b429;background:#fff8e6;color:#2b2116;min-width:0}.nickrow button{min-height:42px}
+.rbi{display:inline-block;width:.95em;height:.95em;vertical-align:-.12em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 2h10l4 5-9 11L1 7z' fill='%23e0203a'/%3E%3Cpath d='M5 2h10l4 5H1z' fill='%23ff5a6e'/%3E%3Cpath d='M1 7h18l-9 11z' fill='%23b0102a'/%3E%3Cpath d='M6 7l4 11 4-11z' fill='%23d81a34'/%3E%3Cpath d='M7 3.5h3L8.5 6z' fill='%23ffd0d6'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
 .lack{display:block;font-size:10px;font-family:system-ui,sans-serif;color:#fff;opacity:.9;line-height:1.1}
 #cur4{position:sticky;top:-54px;z-index:2}
 .claimAll{width:100%;max-width:340px;font-size:19px!important;min-height:50px!important;background:linear-gradient(180deg,#4fbf5f,#2f8a3e)!important;box-shadow:0 5px 0 #1d5a28!important}
@@ -234,7 +236,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
         <button class="tile t-rank" id="rankB2">🏆 랭킹</button>
         <button class="tile t-att" id="attB2">출석 체크</button>
       </div>
-      <p style="font-size:13px;font-family:system-ui,sans-serif;color:#fff3cf;opacity:.8">탑로드 좀비 디펜스 · v34</p>
+      <p style="font-size:13px;font-family:system-ui,sans-serif;color:#fff3cf;opacity:.8">탑로드 좀비 디펜스 · v36</p>
     </div>
     <div class="ov" id="slots" hidden>
       <h2>저장 슬롯</h2>
@@ -308,10 +310,11 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
     </div>
     <div class="ov" id="rank" hidden>
       <h2>랭킹</h2>
+      <div class="nickrow"><input id="rNick" maxlength="10" placeholder="랭킹에 표시할 닉네임"><button class="sm" id="rNickB">저장</button></div>
       <div class="qtabs rtabs" id="rtabs"></div>
       <p id="rankMe" style="font-size:16px"></p>
       <div class="list" id="rlist"></div>
-      <small style="font-family:system-ui,sans-serif;font-size:12px;color:#fff3cf;max-width:340px">무한 모드는 최고 층, 쉬움~헬은 가장 멀리 깬 스테이지로 순위를 매겨요. 이름은 설정에서 바꾼 닉네임으로 나와요.</small>
+      <small style="font-family:system-ui,sans-serif;font-size:12px;color:#fff3cf;max-width:340px">무한 모드는 최고 층, 쉬움~헬은 가장 멀리 깬 스테이지로 순위를 매겨요. 이름은 위 칸에서 정한 닉네임으로 나와요.</small>
       <div class="row"><button id="rankShare">기록 자랑하기</button><button id="rankClose">돌아가기</button></div>
     </div>
     <div class="ov pullov" id="pullOv" hidden>
@@ -336,7 +339,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
       <div class="row"><button class="sm tkb" id="summonT">특수 소환권 0장</button></div>
       <div class="row"><button id="closeH">돌아가기</button></div>
       <p class="odds">확률 S 0.3% · A 1.7% · B 6% · C 15% · D 32% · E 45%<br>10회 소환 시 B등급 이상 1명 보장 · 중복이면 레벨 +1<br><b style="color:#ffd76a;font-weight:400">특수 소환권</b> S 0.6% · A 3.4% · B 12% · C 32% · D 52% (E등급 없음)<br>챕터 보스 첫 클리어 2장 · 일일 퀘스트 전부 완료 1장</p>
-      <div class="card skhelp"><b>영웅 스킬 성장</b><div>영웅은 <em>레벨 10마다 새 스킬</em>을 하나씩 배워요 (Lv10·20·30·40·50, 최대 5개).<br>배운 스킬과 원래 스킬 중 <em>하나를 골라 장착</em>할 수 있어요. 영웅 카드 아래 스킬 버튼을 눌러 바꾸세요.<br>레벨 10을 달성할 때마다 영웅 위력도 크게 올라요(+12%). <em>영웅 레벨업은 루비💎로만</em> 할 수 있어요(스테이지 클리어 보상 · 상점). 액티브 스킬은 버튼으로 쓰고, 패시브 스킬은 항상 적용돼요.</div></div>
+      <div class="card skhelp"><b>영웅 스킬 성장</b><div>영웅은 <em>레벨 10마다 새 스킬</em>을 하나씩 배워요 (Lv10·20·30·40·50, 최대 5개).<br>배운 스킬과 원래 스킬 중 <em>하나를 골라 장착</em>할 수 있어요. 영웅 카드 아래 스킬 버튼을 눌러 바꾸세요.<br>레벨 10을 달성할 때마다 영웅 위력도 크게 올라요(+12%). <em>영웅 레벨업은 루비<i class="rbi"></i>로만</em> 할 수 있어요(스테이지 클리어 보상 · 상점). 액티브 스킬은 버튼으로 쓰고, 패시브 스킬은 항상 적용돼요.</div></div>
       <p class="note" id="snote"></p>
       <div class="gtabs" id="gtabs"></div>
       <div class="list" id="hlist"></div>
@@ -612,18 +615,18 @@ function makeGate(){
   const n=Math.max(4,Math.ceil(R.n)),bn=1+gateB()+(R.gB||0);let A,B;
   const near=(r,lo,hi)=>{const d=rnd(lo,hi)*(Math.random()<.5?-1:1);return r*(1+d);};
   const r2=v=>Math.round(v*20)/20;
-  const goodSide=n<20||Math.random()>=D().neg*1.25;
+  const INF=R.inf,negP=INF?Math.min(.68,.25+R.is*.02):D().neg*1.25,goodSide=n<20||Math.random()>=negP;
   if(goodSide){
     const M=n<30?[1.8,2,2.5,3]:n<80?[1.5,1.6,1.8,2]:n<200?[1.3,1.4,1.5,1.6]:n<500?[1.15,1.2,1.25,1.3]:[1.05,1.1,1.15,1.2];
     const m=pick(M);A={op:'×',v:m};const gain=Math.floor(n*m)-n;B={op:'+',v:Math.max(1,Math.round(near(gain,.05,.22)*bn))};
-    if(n>=15&&Math.random()<.3){const want=Math.round(n*rnd(.55,.85));const m2=r2(m+pick([.3,.5,.7])),k=Math.floor(n*m2)-want;
+    if(n>=15&&Math.random()<(INF?.5:.3)){const want=Math.round(n*(INF?rnd(.35,.7):rnd(.55,.85)));const m2=r2(m+pick([.3,.5,.7])),k=Math.floor(n*m2)-want;
       if(k>0){A={op:'c',a:{op:'×',v:m2},b:{op:'+',v:-k}};B={op:'+',v:Math.max(1,Math.round(gain*rnd(.25,.6)*bn))};}}
     else if(n>=12&&Math.random()<.35){const t=Math.round(near(gRes(A,n),.03,.12)),r=Math.random();
       if(r<.5){const m2=r2(m+pick([.3,.4,.5])),k=Math.floor(n*m2)-t;if(k>0)A={op:'c',a:{op:'×',v:m2},b:{op:'+',v:-k}};}
       else{const m2=r2(Math.max(1.1,m-pick([.1,.2]))),k=Math.round(t/m2)-n;if(k>0)A={op:'c',a:{op:'+',v:k},b:{op:'×',v:m2}};}}
   }else{
-    const M=n<100?[1.5,2,2.5,3]:[1.25,1.5,2,2.5];const m=pick(M);A={op:'÷',v:m};const loss=n-Math.ceil(n/m);
-    B={op:'+',v:-Math.max(1,Math.round(near(loss,.12,.4)/bn))};
+    const M=INF&&R.is>5?(n<100?[2,2.5,3,4]:[1.5,2,2.5,3]):n<100?[1.5,2,2.5,3]:[1.25,1.5,2,2.5];const m=pick(M);A={op:'÷',v:m};const loss=n-Math.ceil(n/m);
+    B={op:'+',v:-Math.max(1,Math.round(near(loss,INF?.2:.12,INF?.55:.4)/bn))};
     if(n>=12&&Math.random()<.3){const t=Math.round(near(gRes(A,n),.03,.12)),m2=r2(m+pick([.5,1])),k=t-Math.ceil(n/m2);if(k>0)A={op:'c',a:{op:'÷',v:m2},b:{op:'+',v:k}};}
   }
   if(gRes(A,n)===gRes(B,n))B.v+=B.v>=0?1:-1;
@@ -721,7 +724,7 @@ function hurt(e,dmg,big){
 function kill(e){
   if(e.dead)return;e.dead=true;
   if(e.t==='boss'){SFX.boom();R.bk++;const b=8+G.stage*3;R.bonus+=b;pop('보스 격파! +'+fmt(b),'#ffe28a',0,e.z);burst(0,e.z,.8,90,['#f0b429','#ffffff','#7fbf4a','#9aa3ad'],3,1.4,.05,3);R.flash=.6;R.flashC='255,230,150';R.shake=.4;
-    {const ch=e.inf?.15:e.cb?.35:e.final?.2:.08;if(Math.random()<ch){G.cr=(G.cr||0)+1;R.crys=(R.crys||0)+1;pop('크리스탈 획득! 🔮','#d6a8ff',0,e.z+1.2);burst(0,e.z,.8,40,['#d6a8ff','#ffffff','#8a4fd1'],2.5,1.2,.05,3);save();}}
+    {const ch=e.inf?.15:e.cb?.35:e.final?.2:.08;if(Math.random()<ch){G.cr=(G.cr||0)+1;R.crys=(R.crys||0)+1;pop('크리스탈 획득! 💎','#d6a8ff',0,e.z+1.2);burst(0,e.z,.8,40,['#d6a8ff','#ffffff','#8a4fd1'],2.5,1.2,.05,3);save();}}
     if(e.inf)infUp(e);
     if(e.final){R.state='won';R.win=true;for(const z of R.ents)if(z.t==='z'&&!z.dead){z.dead=true;burst(z.x,z.z,.2,6,['#7fbf4a','#4a6a2a'],1.2,.6,.04,4);}finish(true);}}
   else{SFX.zdie();R.kills++;R.combo++;R.comboT=1.6;if(R.combo%25===0)R.comboPop=1;
@@ -861,7 +864,7 @@ function update(dt){
   else if(!R.finalUp&&R.t>=R.T){if(RS()%10!==0){R.finalUp=true;spawnBoss(true);}
     else{if(!R.cbWait){R.cbWait=1;pop('남은 좀비를 모두 처치하세요!','#ffe28a',0,PL()+8);}
       if(!bossOn&&R.zc===0){R.cbWait=(R.cbWait||1)+dt;if(R.cbWait>2.2){R.finalUp=true;spawnBoss(true);R.shake=.8;R.flash=.8;R.flashC='255,40,40';pop('챕터 보스가 홀로 나타났다!','#ff5a4a',0,PL()+10);}}}}
-  if(R.inf){R.admT=(R.admT||0)-dt;if(R.admT<=0&&R.gdps){R.admT=1;if(!R.b0)R.b0=R.gdps;const ratio=R.gdps/(R.b0*STR(R.is)*3),want=ratio>1?Math.min(6,Math.pow(ratio,.6)):Math.max(.9,Math.pow(ratio,.15));R.adm=(R.adm||1)+(want-(R.adm||1))*.25;}}
+  if(R.inf){R.admT=(R.admT||0)-dt;if(R.admT<=0&&R.gdps){R.admT=1;if(!R.b0)R.b0=R.gdps;const ratio=R.gdps/(R.b0*STR(R.is)*2),want=ratio>1?Math.min(8,Math.pow(ratio,.7)):Math.max(.95,Math.pow(ratio,.1));R.adm=(R.adm||1)+(want-(R.adm||1))*(want>(R.adm||1)?.35:.08);}}
   for(const e of R.ents)if(e.t==='boss'&&!e.dead){if(e.cb)cbSkills(e,dt);bossRanged(e,dt);}
   if(R.bp)stepBP(dt);
   // 사격
@@ -937,7 +940,7 @@ function finish(win){setTimeout(livesUi,0);if(R.state!=='done'){if(win)SFX.win()
     const mul=(1+G.upG*.02)*Math.pow(1.045,st)*D().rew*(R.goldH||1);
     if(win){const d=G.sel.d,rs=G.sel.s,first=rs>G.prog[d],cb=rs%10===0;let reward=Math.round((8+st*2.2+R.kills*.006+Math.min(10,Math.ceil(R.n)*.02)+R.bonus*.3)*mul);let ex='';
       if(first){const fb=Math.round(reward*(cb?2.5:.5));reward+=fb;ex=cb?` (챕터 첫 클리어 보너스 +${fmt(fb)})<br><b style="color:#e6c8ff">특수 영웅 소환권 +2장!</b>`:` (첫 클리어 +${fmt(fb)})`;G.prog[d]=rs;if(cb)G.tk=(G.tk||0)+2;}
-      const DR={easy:1,normal:1.5,hard:2.2,hell:3}[d]||1,rb=Math.round((2+chap(rs))*DR*(first?3:1))+(first&&cb?20:0);G.ruby=(G.ruby||0)+rb;ex+=`<br><b style="color:#ff8aa0">루비 +${rb}</b>`+(R.crys?` · <b style="color:#d6a8ff">크리스탈 +${R.crys}</b>`:'');
+      const DR={easy:1,normal:1.5,hard:2.2,hell:3}[d]||1,rb=Math.round((2+chap(rs))*DR*(first?3:1))+(first&&cb?20:0);G.ruby=(G.ruby||0)+rb;ex+=`<br><b style="color:#ff5a6e"><i class="rbi"></i> 루비 +${rb}</b>`+(R.crys?` · <b style="color:#d6a8ff">크리스탈 +${R.crys}</b>`:'');
       G.gold+=reward;G.best=Math.max(G.best||1,st+1);const unl=[];
       if(first&&cb){const c=rs/10,i=DK.indexOf(d);unl.push(`${DIFF[d].name} 챕터 ${c+1}`);if(i<3&&G.prog[DK[i+1]]>=(c-1)*10)unl.push(`${DIFF[DK[i+1]].name} 챕터 ${c}`);}
       if(canPlay(G,d,rs+1))G.sel={d,s:rs+1};fixSel(G);save();if(first)rankSubmit();
@@ -1819,7 +1822,7 @@ function PT(h){
 
 const portrait=h=>`<img class="pt" src="${PT(h)}" alt="">`;
 const tierCls=t=>'tier t'+t[0];
-function hudUp(){applyAllSk();$('cur3').innerHTML=$('cur').innerHTML=`<span>💎 루비 ${fmt(G.ruby||0)}</span><span>🔮 크리스탈 ${G.cr||0}/3</span><span>🎟 소환권 ${G.tk||0}</span>`;$('cur3').innerHTML=$('cur').innerHTML;$('cur4').innerHTML=`<span>💰 금화 ${fmt(G.gold)}</span>`+$('cur').innerHTML;
+function hudUp(){applyAllSk();$('cur3').innerHTML=$('cur').innerHTML=`<span><i class="rbi"></i> 루비 ${fmt(G.ruby||0)}</span><span>💎 크리스탈 ${G.cr||0}/3</span><span>🎟 소환권 ${G.tk||0}</span>`;$('cur3').innerHTML=$('cur').innerHTML;$('cur4').innerHTML=`<span>💰 금화 ${fmt(G.gold)}</span>`+$('cur').innerHTML;
   {const qn=qReady(),qb=$('questB');qb.innerHTML='<i>📜</i>퀘스트'+(qn?`<em>${qn}</em>`:'');const dn=dqReady(),an=qn-dn;$('qdN').textContent=dn||'';$('qdN').hidden=!dn;$('qaN').textContent=an||'';$('qaN').hidden=!an;}
   $('slotB').textContent=`저장 ${SLOT} · 바꾸기`;{const b=$('attB'),rd=attReady();b.textContent=rd?'출석 보상 받기!':`출석 ${G.att?G.att.streak:0}일째 · 내일 또 와요`;b.classList.toggle('ready',rd);}$('hs').textContent=`${D().name} ${RCH()+1}-${(RS()-1)%10+1}`;$('hg').textContent=fmt(G.gold);$('he').textContent=EPOW().toFixed(1);fixSel(G);{const d=G.sel.d,rs=G.sel.s,c=chap(rs);$('mstage').textContent=`${DIFF[d].name} ${c+1}-${(rs-1)%10+1} · `+(rs%10===0?'챕터 보스 (매우 강함!)':`중간 보스 ${rs%5===0||G.stage>=8?2:1}마리 + 최종 보스`);
   $('chT').textContent=`챕터 ${c+1}`;$('chP').disabled=c===0;$('chN').disabled=!canPlay(G,d,(c+1)*10+1);
@@ -1855,15 +1858,15 @@ function renderHeroes(){
     return `<div class="hr${own?'':' no'}">${portrait(h)}<div><b style="font-weight:400">${esc(h.name)}</b><span class="${tierCls(h.tier)}">${h.tier}</span> ${own?`<span style="font-size:13px">Lv ${lv(h.id)}</span>`:''}
       <small>${esc(h.role)} · ${h.act?'액티브':'패시브'} 「${esc(h.skill)}」 ${own?'':esc(statTxt(h.type,h.g))}</small>${own?heroStat(h)+skUi(h):''}</div>
       <div class="bt">${own?`<button class="${inT?'in':''}" data-t="${h.id}">${inT?'출전 중':'출전'}</button>
-      <button class="sm" data-l="${h.id}" ${(G.ruby||0)<costL(h.id)?'disabled':''}>Lv업 💎${fmt(costL(h.id))}${(G.ruby||0)<costL(h.id)?`<small class="lack">${fmt(costL(h.id)-(G.ruby||0))}개 부족</small>`:''}</button>
-      <button class="sm x10" data-l10="${h.id}" ${(G.ruby||0)<lv10(h.id)?'disabled':''}>Lv×10 💎${fmt(lv10(h.id))}${(G.ruby||0)<lv10(h.id)?`<small class="lack">${fmt(lv10(h.id)-(G.ruby||0))}개 부족</small>`:''}</button>`:'<small>미보유</small>'}</div></div>`;}).join('');
+      <button class="sm" data-l="${h.id}" ${(G.ruby||0)<costL(h.id)?'disabled':''}>Lv업 <i class="rbi"></i>${fmt(costL(h.id))}${(G.ruby||0)<costL(h.id)?`<small class="lack">${fmt(costL(h.id)-(G.ruby||0))}개 부족</small>`:''}</button>
+      <button class="sm x10" data-l10="${h.id}" ${(G.ruby||0)<lv10(h.id)?'disabled':''}>Lv×10 <i class="rbi"></i>${fmt(lv10(h.id))}${(G.ruby||0)<lv10(h.id)?`<small class="lack">${fmt(lv10(h.id)-(G.ruby||0))}개 부족</small>`:''}</button>`:'<small>미보유</small>'}</div></div>`;}).join('');
 }
 $('hlist').addEventListener('click',e=>{
   const sk=e.target.closest('[data-sk]');if(sk){const[id,i]=sk.dataset.sk.split(':');(G.hsk||(G.hsk={}))[id]=+i;save();hudUp();return;}
-  const l10=e.target.closest('[data-l10]');if(l10){const id=l10.dataset.l10,c=lv10(id);if((G.ruby||0)<c)return;G.ruby-=c;G.heroes[id]+=10;save();hudUp();toast(`${HB[id].name} Lv${lv(id)}! 남은 루비 💎${fmt(G.ruby)}`);return;}
+  const l10=e.target.closest('[data-l10]');if(l10){const id=l10.dataset.l10,c=lv10(id);if((G.ruby||0)<c)return;G.ruby-=c;G.heroes[id]+=10;save();hudUp();toast(`${HB[id].name} Lv${lv(id)}! 남은 루비 <i class="rbi"></i>${fmt(G.ruby)}`);return;}
   const t=e.target.closest('[data-t]'),l=e.target.closest('[data-l]');
   if(t){const id=t.dataset.t;if(G.team.includes(id))G.team=G.team.filter(x=>x!==id);else{if(G.team.length>=3)G.team.shift();G.team.push(id);}save();hudUp();}
-  if(l){const id=l.dataset.l;if(lv(id)>=MAXLV||(G.ruby||0)<costL(id))return;G.ruby-=costL(id);G.heroes[id]++;save();hudUp();toast(`${HB[id].name} Lv${lv(id)}! 남은 루비 💎${fmt(G.ruby)} · 다음 💎${fmt(costL(id))}`);}
+  if(l){const id=l.dataset.l;if(lv(id)>=MAXLV||(G.ruby||0)<costL(id))return;G.ruby-=costL(id);G.heroes[id]++;save();hudUp();toast(`${HB[id].name} Lv${lv(id)}! 남은 루비 <i class="rbi"></i>${fmt(G.ruby)} · 다음 <i class="rbi"></i>${fmt(costL(id))}`);}
 });
 function rollGrade(minB,W=GW){const ws=GRADES.filter(g=>(!minB||'SAB'.includes(g))&&W[g]>0).map(g=>[g,W[g]]),tot=ws.reduce((s,x)=>s+x[1],0);let r=Math.random()*tot;for(const[g,w]of ws){r-=w;if(r<=0)return g;}return ws[ws.length-1][0];}
 function pull(minB,W){
@@ -2030,9 +2033,9 @@ const SHOP=[
   {id:'r10',name:'루비 10개',desc:'영웅 레벨업 재료',btn:()=>'금화 '+fmt(rubyP()*10),ok:()=>G.gold>=rubyP()*10,buy:()=>{G.gold-=rubyP()*10;G.ruby+=10;return '루비 +10';}},
   {id:'r50',name:'루비 50개',desc:'10% 할인',btn:()=>'금화 '+fmt(Math.round(rubyP()*50*.9)),ok:()=>G.gold>=Math.round(rubyP()*50*.9),buy:()=>{G.gold-=Math.round(rubyP()*50*.9);G.ruby+=50;return '루비 +50';}},
   {id:'r200',name:'루비 200개',desc:'20% 할인',btn:()=>'금화 '+fmt(Math.round(rubyP()*200*.8)),ok:()=>G.gold>=Math.round(rubyP()*200*.8),buy:()=>{G.gold-=Math.round(rubyP()*200*.8);G.ruby+=200;return '루비 +200';}},
-  {id:'cr',name:'크리스탈 교환',desc:'크리스탈 3개 → 특수 소환권 1장 (보스를 잡으면 낮은 확률로 떨어져요)',btn:()=>'🔮 3개',ok:()=>(G.cr||0)>=3,buy:()=>{G.cr-=3;G.tk=(G.tk||0)+1;return '특수 소환권 +1';}},
-  {id:'tk',name:'특수 소환권',desc:'S·A·B 확률이 높은 소환권 1장',btn:()=>'💎 150',ok:()=>(G.ruby||0)>=150,buy:()=>{G.ruby-=150;G.tk=(G.tk||0)+1;return '특수 소환권 +1';}}];
-function toast(t){const n=document.createElement('div');n.className='toast show';n.textContent=t;$('game').appendChild(n);setTimeout(()=>n.remove(),1700);}
+  {id:'cr',name:'크리스탈 교환',desc:'크리스탈 3개 → 특수 소환권 1장 (보스를 잡으면 낮은 확률로 떨어져요)',btn:()=>'💎 3개',ok:()=>(G.cr||0)>=3,buy:()=>{G.cr-=3;G.tk=(G.tk||0)+1;return '특수 소환권 +1';}},
+  {id:'tk',name:'특수 소환권',desc:'S·A·B 확률이 높은 소환권 1장',btn:()=>'<i class="rbi"></i> 150',ok:()=>(G.ruby||0)>=150,buy:()=>{G.ruby-=150;G.tk=(G.tk||0)+1;return '특수 소환권 +1';}}];
+function toast(t){const n=document.createElement('div');n.className='toast show';n.innerHTML=t;$('game').appendChild(n);setTimeout(()=>n.remove(),1700);}
 function renderShop(){$('cur2').innerHTML=$('cur').innerHTML;$('slistS').innerHTML=SHOP.map(it=>`<div class="shi"><div><b style="font-weight:400">${it.name}</b><small>${it.desc}</small></div><button class="sm" data-sh="${it.id}" ${it.ok()?'':'disabled'}>${it.btn()}</button></div>`).join('');}
 $('shopB').addEventListener('click',()=>{$('menu').hidden=true;hudUp();renderShop();$('shop').hidden=false;});
 $('shopClose').addEventListener('click',()=>{$('shop').hidden=true;$('menu').hidden=false;hudUp();});
@@ -2054,8 +2057,10 @@ function drawRank(){const b=RB.find(x=>x.k===RTAB),me=RKEY(),myV=RTAB==='s'?(G.i
   const mi=on?L.findIndex(r=>r.k===me):-1;$('rankMe').textContent=`내 기록: ${RTAB==='s'?myV+'층':(myV?stTxt(myV)+' 클리어':'없음')}`+(mi>=0?` · ${mi+1}위 / ${L.length}명`:'');
   $('rlist').innerHTML=(on?'<p style="font-size:14px;margin:0;color:#9fe08a">🌐 전체 플레이어 랭킹</p>':'<p style="font-size:13px;margin:0;color:#ffd0a0">📱 오프라인 · 이 기기 기록만 표시 중</p>')+
     (L.length?L.slice(0,100).map((r,i)=>`<div class="rk${on&&r.k===me?' me':''}"><b>${i<3?['🥇','🥈','🥉'][i]:i+1}</b><span>${esc(r.n||'?')}<small style="display:block;font-family:system-ui,sans-serif;font-size:11px;color:#8a7a5a">${esc(r.d||'')}</small></span><span>${fmtV(r.v)}</span></div>`).join(''):'<p>아직 기록이 없어요. 첫 번째 주인공이 되어 보세요!</p>');}
-async function renderRank(){RCACHE=null;drawRank();$('rlist').innerHTML='<p>랭킹 불러오는 중…</p>';await rankSync();RCACHE=await rankFetch();drawRank();}
+async function renderRank(){$('rNick').value=G.nick||'';RCACHE=null;drawRank();$('rlist').innerHTML='<p>랭킹 불러오는 중…</p>';await rankSync();RCACHE=await rankFetch();drawRank();}
 $('rankB').addEventListener('click',()=>{renderRank();$('menu').hidden=true;$('rank').hidden=false;});
+$('rNickB').addEventListener('click',async()=>{const v=$('rNick').value.trim().replace(/[<>]/g,'').slice(0,10);if(!v){toast('닉네임을 입력해 주세요');return;}G.nick=v;G.rsig='';save();toast(`닉네임 「${esc(v)}」 저장!`);await rankSync();RCACHE=await rankFetch();drawRank();});
+$('rNick').addEventListener('keydown',e=>{if(e.key==='Enter')$('rNickB').click();});
 $('rtabs').addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(!b)return;RTAB=b.dataset.rt;drawRank();});
 $('rankClose').addEventListener('click',()=>{$('rank').hidden=true;$('menu').hidden=false;hudUp();});
 $('rankShare').addEventListener('click',async()=>{const t=`탑로드 좀비 디펜스 ${RTAB==='s'?`무한 모드 ${G.infBest||0}층 돌파`:`${RB.find(x=>x.k===RTAB).name} ${stTxt((G.prog||{})[{e:'easy',no:'normal',h:'hard',he:'hell'}[RTAB]]||0)} 클리어`}! 이길 수 있으면 도전해봐 👉 ${/^https?:/.test(location.protocol)?location.origin+location.pathname:location.href}`;try{if(navigator.share){await navigator.share({text:t});return;}}catch(e){return;}try{await navigator.clipboard.writeText(t);toast('기록 문구를 복사했어요!');}catch(e){toast(t);}});
@@ -2102,7 +2107,10 @@ $('rb').addEventListener('click',()=>{$('res').hidden=true;$('menu').hidden=fals
   $('instClose').addEventListener('click',()=>{$('inst').hidden=true;$('menu').hidden=false;});
 }
 if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
+function bgStop(){save();if(AU.ctx&&AU.ctx.state==='running')AU.ctx.suspend();if(R&&R.state==='run'&&!PAUSED&&$('buffOv').hidden){$('pauseB').click();}}
+function bgBack(){if(AU.ctx&&!PAUSED&&AU.ctx.state==='suspended')AU.ctx.resume();}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)bgStop();else bgBack();});
+window.addEventListener('pagehide',bgStop);window.addEventListener('blur',()=>{if(document.hidden)bgStop();});
 
 newRun();R.state='idle';$('skills').innerHTML='';
 hudUp();resize();requestAnimationFrame(loop);setTimeout(rankSync,3000);
